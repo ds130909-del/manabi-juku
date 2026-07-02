@@ -121,6 +121,59 @@ body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:
   display:flex;align-items:center;justify-content:center;gap:0.3rem;flex-wrap:wrap;
 }
 .q-op{color:var(--primary);}
+.q-blank{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:1.3em;height:1.15em;border:3px dashed var(--purple);border-radius:10px;
+  color:var(--purple);background:#f7f3ff;font-size:0.85em;
+}
+.question-text.word{
+  font-size:1.15rem;font-weight:700;letter-spacing:normal;line-height:1.8;
+  text-align:left;display:block;
+}
+.day-streak-badge{
+  display:inline-flex;align-items:center;gap:0.25rem;
+  font-size:0.72rem;font-weight:800;color:#e65100;background:#fff3e0;
+  padding:0.15rem 0.5rem;border-radius:12px;white-space:nowrap;
+}
+.parent-btn{
+  border:none;background:#eceff1;color:#455a64;font-weight:700;
+  padding:0.35rem 0.7rem;border-radius:10px;font-size:0.75rem;cursor:pointer;
+}
+/* Parent report screen */
+#screen-parent{background:#f5f7fa;overflow-y:auto;}
+.parent-wrap{max-width:520px;margin:0 auto;padding:1rem;}
+.parent-card{background:white;border-radius:16px;padding:1rem;margin-bottom:0.9rem;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+.parent-card h3{font-size:0.95rem;margin-bottom:0.6rem;color:#37474f;}
+.pbar-row{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;margin-bottom:0.4rem;}
+.pbar-label{width:88px;flex-shrink:0;font-weight:700;color:#546e7a;}
+.pbar-track{flex:1;height:12px;background:#eceff1;border-radius:6px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#66bb6a,#43a047);}
+.pbar-fill.low{background:linear-gradient(90deg,#ef9a9a,#e57373);}
+.pbar-fill.mid{background:linear-gradient(90deg,#ffcc80,#ffa726);}
+.pbar-val{width:110px;flex-shrink:0;text-align:right;color:#607d8b;font-size:0.75rem;}
+.daychart{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:0.3rem;}
+.daychart .dbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
+.daychart .dbar .bar{width:100%;background:linear-gradient(180deg,#90caf9,#42a5f5);border-radius:4px 4px 0 0;min-height:2px;}
+.daychart .dbar .dlabel{font-size:0.55rem;color:#90a4ae;white-space:nowrap;}
+.daychart .dbar .dval{font-size:0.6rem;color:#546e7a;font-weight:700;}
+.miss-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+.miss-table td,.miss-table th{padding:0.35rem 0.3rem;border-bottom:1px solid #eceff1;text-align:left;}
+.miss-table th{color:#90a4ae;font-weight:700;font-size:0.7rem;}
+.miss-table .wrong-ans{color:#e53935;font-weight:700;}
+.miss-table .right-ans{color:#43a047;font-weight:700;}
+.gameover-popup{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;
+  align-items:center;justify-content:center;z-index:200;
+}
+.gameover-popup .go-box{
+  background:white;border-radius:20px;padding:1.6rem 1.4rem;text-align:center;max-width:300px;width:85%;
+  box-shadow:0 10px 40px rgba(0,0,0,0.25);
+}
+.gameover-popup .go-box .go-emoji{font-size:2.6rem;margin-bottom:0.4rem;}
+.gameover-popup .go-box button{
+  margin-top:0.9rem;border:none;background:var(--primary,#667eea);color:white;font-weight:800;
+  padding:0.7rem 1.4rem;border-radius:14px;font-size:1rem;cursor:pointer;
+}
 .answer-display{
   font-size:3rem;font-weight:900;color:var(--purple);min-width:80px;
   border-bottom:4px solid var(--purple);padding:0 0.3rem;min-height:1.2em;
@@ -549,14 +602,40 @@ body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:
         </div>
       </div>
     </div>
+    <div class="day-streak-badge" id="day-streak-badge" style="display:none">🔥 <span id="day-streak-num">1</span>日</div>
     <div class="sess-timer" id="map-timer">30:00</div>
     <button class="mute-btn" id="mute-btn" onclick="AudioEngine.toggle()">🔊</button>
     <button class="end-sess-btn" onclick="endSession()">終了</button>
   </div>
   <!-- Overall progress -->
   <div class="overall-progress" id="overall-progress"></div>
-  <div class="map-title">🗺 ステージをえらぼう</div>
+  <div class="map-title" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+    <span>🗺 ステージをえらぼう</span>
+    <button class="parent-btn" onclick="showParentReport()">👨‍👩‍👧 おうちのひとへ</button>
+  </div>
   <div id="grade-sections"></div>
+</div>
+
+<!-- ===== PARENT REPORT ===== -->
+<div class="screen" id="screen-parent">
+  <div class="parent-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem">
+      <button class="back-btn" onclick="renderMap();showScreen('map')">← もどる</button>
+      <div style="font-weight:800;color:#37474f">保護者向けレポート</div>
+      <div style="width:60px"></div>
+    </div>
+    <div id="parent-content"></div>
+  </div>
+</div>
+
+<!-- ===== GAME OVER POPUP ===== -->
+<div class="gameover-popup" id="gameover-popup">
+  <div class="go-box">
+    <div class="go-emoji">💦</div>
+    <div style="font-weight:900;font-size:1.1rem">ライフがなくなっちゃった！</div>
+    <div style="font-size:0.85rem;color:#78909c;margin-top:0.3rem">だいじょうぶ、もういちど チャレンジしよう！</div>
+    <button onclick="retryStage()">🔁 もういちど！</button>
+  </div>
 </div>
 
 <!-- ===== PROBLEM ===== -->
@@ -1016,7 +1095,7 @@ const STAGE_STORY = {
          '「ありがとう！ おかげで おつかい できたよ！」\nタマちゃんは こころよく わらった。\n「やまへの ちずを プレゼントするね！」',
          '「マナくんって もしかして てんさい！？」\nタマちゃんは しっぽを ふって おどった。\n「とくべつな まほうの コインを あげる！🪙✨」',
        ],
-       tpl:{add:['タマちゃんは コインを {a}まい もっています。\nおつりで {b}まい もらいました。\nぜんぶで なんまい？',
+       tpl:{add:['タマちゃんは ちょきんばこに コインを {a}まい ためています。\nあたらしく {b}まい いれました。\nぜんぶで なんまい？',
                  'みせに りんごが {a}こ あります。\nあたらしく {b}こ いれました。あわせて？'],
             sub:['タマちゃんは コインを {a}まい もっていました。\n{b}まい つかいました。のこりは？']}},
   6:  {char:'🐿',charName:'リスのクリ',setting:'🍎 くだものいちば',
@@ -1036,7 +1115,7 @@ const STAGE_STORY = {
          '「みごとじゃ！」ゴンは やまびこのような こえで わらった。\n「にしのたに への ちかみちを おしえよう。\nつぎの しれんへ むかうがよい！」',
          '「わしの 50ねんの けいさん じんせいで…\nこれほどの こどもは みたことがない！」\nゴンは ひざを ついて おじぎした。「やまの おうの かんむりを さずけよう！👑」',
        ],
-       tpl:{add:['ゴンの どうくつには こうかが {a}まい あります。\nきょう {b}まい ふえました。ぜんぶで？',
+       tpl:{add:['ゴンの どうくつには こうかが {a}まい あります。\nあたらしく {b}まい みつけました。ぜんぶで？',
                  'たからばこに ほうせきが {a}こ はいっています。\n{b}こ みつけました。あわせて？'],
             sub:['ゴンは きのみを {a}こ あつめました。\n{b}こ たべました。のこりは？']}},
   8:  {char:'🐯',charName:'トラのまほうつかい',setting:'🏫 まほうのがっこう',
@@ -1083,7 +1162,7 @@ const STAGE_STORY = {
          '「こんなに はやく なおしてくれるなんて！！」\nチクタクは とびあがって よろこんだ。\n「じかんを あやつる まほうの とけいを あげよう！⏰✨」',
        ],
        tpl:{sub:['とけいのぶひんが {a}こ あります。\n{b}こ つかいました。のこりは？',
-                'チクタクは ねじを {a}ほん もっていました。\n{b}ほん なくしました。のこりは？']}},
+                'チクタクは ねじを {a}ほん もっていました。\nとけいの こうじで {b}ほん つかいました。のこりは？']}},
   13: {char:'🐺',charName:'かいぞくのオオカミ',setting:'🏴‍☠️ たからじま',
        intro:'うみをわたると たからじまに かいぞくのオオカミが いた。\n「たからを みつけたが…こうへいに わけかたが わからん！\nこたえたら たからを すこし わけてやろう。」',
        outro:[
@@ -1101,7 +1180,7 @@ const STAGE_STORY = {
          '「この きょじんのくにの れきし 1000ねんで…\nはじめて わしを こかした もの が あらわれた！！」\nゾウは ひざまずいた。「きょじんの よろいと たてを さずける！🛡️✨」',
        ],
        tpl:{mul2:['きょじんの たなに はこが {a}れつ {b}だんずつ ならんでいる。\nぜんぶで なんこ？',
-                 'きょだいな きが {b}ぽん あり、それぞれ {a}まい はっぱが ある。\nぜんぶで なんまい？']}},
+                 'きょだいな きに ふとい えだが {b}ほん あり、\nそれぞれ {a}まい はっぱが ついている。\nぜんぶで なんまい？']}},
   15: {char:'🌈',charName:'にじのまほうじん',setting:'🏠 さいごのとびら',
        intro:'とうとう さいごの ステージだ！\nとびらのまえに にじのまほうじんが あらわれた。\n「さいごのしれん。あまりのある わり算を といてみせよ。\nとけたら…もとのせかいへかえれるぞ！」',
        outro:[
@@ -1119,7 +1198,29 @@ function getStoryTemplate(stageId, type, a, b){
   const tpls = s.tpl[type] || Object.values(s.tpl)[0];
   if(!tpls || !tpls.length) return null;
   const tpl = tpls[Math.floor(Math.random()*tpls.length)];
-  return tpl.replace(/\{a\}/g, a).replace(/\{b\}/g, b);
+  let text = tpl.replace(/\{a\}/g, a).replace(/\{b\}/g, b);
+  return fixCounters(text);
+}
+
+// 助数詞の読みを数字に合わせて修正（2ぽん→2ほん、5ぴき→5ひき など）
+function honForm(n){
+  const d=n%10;
+  if(n===0) return 'ほん';
+  if(d===1||d===6||d===8||d===0) return 'ぽん';
+  if(d===3) return 'ぼん';
+  return 'ほん';
+}
+function hikiForm(n){
+  const d=n%10;
+  if(n===0) return 'ひき';
+  if(d===1||d===6||d===8||d===0) return 'ぴき';
+  if(d===3) return 'びき';
+  return 'ひき';
+}
+function fixCounters(text){
+  return text
+    .replace(/(\d+)(ほん|ぼん|ぽん)/g,(m,n)=>n+honForm(parseInt(n)))
+    .replace(/(\d+)(ひき|びき|ぴき)/g,(m,n)=>n+hikiForm(parseInt(n)));
 }
 
 const DIFF_LABELS = [
@@ -1135,11 +1236,16 @@ const SESSION_MINUTES = 30;
 // ============================
 // STATE
 // ============================
-let state = {playerName:'',stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[]};
+let state = {playerName:'',stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[]};
 let session = {};   // current stage session
 let sessMgr = {};   // 30-min session manager
 let timerInterval = null;
 let sessTimerInterval = null;
+
+function todayYmd(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 
 // ============================
 // PERSISTENCE
@@ -1151,8 +1257,57 @@ function loadState(name){
     if(!state.exp) state.exp=0;
     if(!state.g1chapter) state.g1chapter=0;
     if(!state.storyShown) state.storyShown=[];
+    if(!state.streakDays) state.streakDays=0;
+    if(!state.lastPlayDate) state.lastPlayDate='';
+    if(!state.daily) state.daily={};
+    if(!state.log) state.log=[];
   }
-  else{state={playerName:name,stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[]};}
+  else{state={playerName:name,stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[]};}
+}
+
+// ============================
+// DAILY STREAK
+// ============================
+function touchDailyStreak(){
+  const today=todayYmd();
+  if(state.lastPlayDate===today){updateStreakBadge();return;}
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yestYmd=`${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
+  state.streakDays=(state.lastPlayDate===yestYmd)?(state.streakDays||0)+1:1;
+  state.lastPlayDate=today;
+  saveState();
+  // streak bonus EXP
+  let bonus=20;
+  if(state.streakDays===3) bonus+=30;
+  if(state.streakDays===7) bonus+=70;
+  if(state.streakDays>0&&state.streakDays%30===0) bonus+=200;
+  earnExp(bonus);
+  updateStreakBadge();
+}
+function updateStreakBadge(){
+  const badge=document.getElementById('day-streak-badge');
+  const num=document.getElementById('day-streak-num');
+  if(!badge||!num) return;
+  if((state.streakDays||0)>=1){badge.style.display='inline-flex';num.textContent=state.streakDays;}
+  else badge.style.display='none';
+}
+
+// ============================
+// ATTEMPT LOG (for parent report)
+// ============================
+function logAttempt(stage,problem,userAnsStr,ok,ms){
+  const qStr=problem.display.map(t=>t==='?'?'':t).join(' ').replace(/\s+=\s*$/,' =').trim();
+  state.log.push({t:Date.now(),sid:stage.id,type:stage.type,fmt:problem.fmt||'std',q:qStr,ua:userAnsStr,ca:String(problem.answer),ok:ok?1:0,ms});
+  if(state.log.length>400) state.log=state.log.slice(-400);
+  const ymd=todayYmd();
+  if(!state.daily[ymd]) state.daily[ymd]={n:0,ok:0,ms:0};
+  state.daily[ymd].n++;
+  if(ok) state.daily[ymd].ok++;
+  state.daily[ymd].ms+=ms;
+  // keep only last 60 days of daily data
+  const keys=Object.keys(state.daily).sort();
+  if(keys.length>60) keys.slice(0,keys.length-60).forEach(k=>delete state.daily[k]);
+  saveState();
 }
 function isCleared(id){return state.cleared.includes(id);}
 function isAvailable(id){return id===1||isCleared(id-1);}
@@ -1290,6 +1445,7 @@ function startGame(){
   saveState();
   document.getElementById('header-name').textContent = name+'さん';
   updateExpBar();
+  touchDailyStreak();
   // Init session manager
   sessMgr = {
     startTime: null, totalMs: SESSION_MINUTES*60*1000,
@@ -1321,9 +1477,10 @@ let reviewState = {problems:[],current:0,correct:0,answers:[],waiting:false,curr
 function startReviewTest(){
   const cleared = STAGES.filter(s=>isCleared(s.id));
   const problems = [];
+  const recent = [];
   for(let i=0;i<10;i++){
     const stage = cleared[Math.floor(Math.random()*cleared.length)];
-    problems.push({stage, problem:generateProblem(stage,1)});
+    problems.push({stage, problem:generateProblem(stage,1,{plain:true,recent})});
   }
   reviewState = {problems,current:0,correct:0,answers:[],waiting:false,currentAnswer:'',startTime:0};
   showScreen('review');
@@ -1431,6 +1588,7 @@ function proceedToMap(){
 function renderMap(){
   const starsEl=document.getElementById('header-stars');
   if(starsEl) starsEl.textContent=state.stars;
+  updateStreakBadge();
   renderOverallProgress();
   const grades=[...new Set(STAGES.map(s=>s.grade))];
   document.getElementById('grade-sections').innerHTML=grades.map(grade=>{
@@ -1531,7 +1689,8 @@ function getDiffParams(stage,tier){
 // ============================
 function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
 
-function generateProblem(stage,tier){
+// --- core random generation (unchanged math ranges) ---
+function genCore(stage,tier){
   const p=getDiffParams(stage,tier);
   let a,b,answer,display,hint='';
   switch(stage.type){
@@ -1560,8 +1719,98 @@ function generateProblem(stage,tier){
       const rem=randInt(1,dr-1);a=dr*q+rem;b=dr;
       answer=`${q}あまり${rem}`; display=[a,'÷',b,'=','?']; hint='こたえ: ○あまり○'; break;}
   }
-  const storyText = getStoryTemplate(session?.stageId, stage.type, a, b);
-  return{a,b,answer,display,hint,storyText};
+  return{a,b,answer,display,hint,fmt:'std'};
+}
+
+// --- thinking-problem variants (最高レベル問題集寄り) ---
+// 虫食い算: 3 + □ = 8 のように、式の途中を隠す
+function toBlank(prob,stage){
+  const {a,b}=prob;
+  const op=prob.display[1];
+  if(op==='+'){
+    const c=a+b;
+    return Math.random()<0.5
+      ? {...prob,answer:b,display:[a,'+','□','=',c],hint:'□に はいる かずは？',fmt:'blank'}
+      : {...prob,answer:a,display:['□','+',b,'=',c],hint:'□に はいる かずは？',fmt:'blank'};
+  }
+  if(op==='−'){
+    const c=a-b;
+    return Math.random()<0.5
+      ? {...prob,answer:b,display:[a,'−','□','=',c],hint:'□に はいる かずは？',fmt:'blank'}
+      : {...prob,answer:a,display:['□','−',b,'=',c],hint:'□に はいる かずは？',fmt:'blank'};
+  }
+  if(op==='×'){
+    const c=a*b;
+    return {...prob,answer:b,display:[a,'×','□','=',c],hint:'□に はいる かずは？',fmt:'blank'};
+  }
+  return prob;
+}
+// 3口の計算: 4 + 7 − 3 = ?
+function toThree(stage,tier){
+  const p=getDiffParams(stage,tier);
+  if(stage.type==='add'){
+    let a,b,c,tries=0;
+    do{a=randInt(p.a[0],p.a[1]);b=randInt(p.b[0],p.b[1]);c=randInt(p.b[0],p.b[1]);tries++;}
+    while(a+b+c>p.maxR&&tries<50);
+    if(a+b+c>p.maxR) return null;
+    return {a,b,answer:a+b+c,display:[a,'+',b,'+',c,'=','?'],hint:'まえから じゅんばんに！',fmt:'three'};
+  }
+  if(stage.type==='sub'){
+    let a,b,c,tries=0;
+    do{a=randInt(p.a[0],p.a[1]);b=randInt(p.b[0],Math.min(p.b[1],a-1));c=randInt(1,Math.max(1,a-b-(p.minR??0)));tries++;}
+    while((a-b-c<(p.minR??0)||a<=b)&&tries<50);
+    if(a-b-c<(p.minR??0)) return null;
+    return {a,b,answer:a-b-c,display:[a,'−',b,'−',c,'=','?'],hint:'まえから じゅんばんに！',fmt:'three'};
+  }
+  return null;
+}
+
+// --- dedup key: 同じ問題（および たし算・かけ算の a↔b いれかえ）をふせぐ ---
+function probKey(prob){
+  const nums=prob.display.filter(t=>typeof t==='number');
+  const op=prob.display[1];
+  const commutative=(prob.fmt==='std'&&(op==='+'||op==='×'));
+  const body=commutative?[...nums].sort((x,y)=>x-y).join(','):nums.join(',');
+  return prob.fmt+':'+op+':'+body;
+}
+
+function generateProblem(stage,tier,opts){
+  opts=opts||{};
+  const recent=opts.recent||[];
+  const makeOne=()=>{
+    let prob=genCore(stage,tier);
+    // tier2（むずかしい）では 35% で思考問題に変換
+    if(!opts.plain && tier===2 && ['add','sub','mul'].includes(stage.type) && Math.random()<0.35){
+      if(['add','sub'].includes(stage.type) && Math.random()<0.5){
+        const t3=toThree(stage,tier);
+        if(t3) prob=t3;
+        else prob=toBlank(prob,stage);
+      } else {
+        prob=toBlank(prob,stage);
+      }
+    }
+    return prob;
+  };
+  // 直近とかぶらないように、だんだん条件をゆるめながらリトライ
+  let prob=makeOne();
+  const plans=[[10,30],[5,15],[2,10]];
+  outer:
+  for(const [span,tries] of plans){
+    const avoid=new Set(recent.slice(-span));
+    for(let i=0;i<tries;i++){
+      if(!avoid.has(probKey(prob))) break outer;
+      prob=makeOne();
+    }
+  }
+  const key=probKey(prob);
+  recent.push(key);
+  if(recent.length>14) recent.splice(0,recent.length-14);
+  // 25%（かつ 通常形式のとき）は文章題として出す
+  if(!opts.plain && prob.fmt==='std' && Math.random()<0.25){
+    const st=getStoryTemplate(stage.id, stage.type, prob.a, prob.b);
+    if(st){prob.fmt='word';prob.storyText=st;prob.hint='📖 ぶんしょうだい'+(stage.type==='divr'?'（こたえ: ○あまり○）':'');}
+  }
+  return prob;
 }
 
 // ============================
@@ -1574,7 +1823,7 @@ function startStage(id){
     lives:MAX_LIVES,streak:0,bestStreak:0,
     currentAnswer:'',problem:null,waiting:false,
     diffTier:1,speedHistory:[],windowCorrect:0,windowAttempts:0,
-    problemStartTime:0,
+    problemStartTime:0,recentKeys:[],
   };
   sessMgr.lastStageWorked = stage.name;
   document.getElementById('prob-stage-title').textContent=`Stage ${id}「${stage.name}」`;
@@ -1618,7 +1867,7 @@ function beginStage(){
 
 function nextProblem(){
   const stage=STAGES.find(s=>s.id===session.stageId);
-  session.problem=generateProblem(stage,session.diffTier);
+  session.problem=generateProblem(stage,session.diffTier,{recent:session.recentKeys});
   session.currentAnswer='';session.waiting=false;
   session.problemStartTime=Date.now();
   updateAnswerDisplay();renderQuestion();updateProgress();
@@ -1652,14 +1901,22 @@ function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterva
 // RENDER QUESTION
 // ============================
 function renderQuestion(){
-  const{display,hint,storyText}=session.problem;
+  const{display,hint,storyText,fmt}=session.problem;
   document.getElementById('story-sentence').style.display='none';
   document.getElementById('q-hint').textContent=hint||'';
-  document.getElementById('q-text').innerHTML=display.map(t=>{
-    if(t==='?') return '';
-    if(['+','−','×','÷'].includes(t)) return `<span class="q-op">${t}</span>`;
-    return `<span>${t}</span>`;
-  }).join('');
+  const qEl=document.getElementById('q-text');
+  if(fmt==='word'&&storyText){
+    qEl.className='question-text word';
+    qEl.innerHTML=storyText.replace(/\n/g,'<br>');
+  } else {
+    qEl.className='question-text';
+    qEl.innerHTML=display.map(t=>{
+      if(t==='?') return '';
+      if(t==='□') return '<span class="q-blank">□</span>';
+      if(['+','−','×','÷'].includes(t)) return `<span class="q-op">${t}</span>`;
+      return `<span>${t}</span>`;
+    }).join('');
+  }
 }
 
 function updateProgress(){
@@ -1772,6 +2029,10 @@ function submitAnswer(){
     isCorrect=parseInt(userAns)===correctAns;
   }
   session.attempts++;
+  // 保護者レポート用に記録
+  let uaStr=userAns;
+  if(stage.type==='divr'){const pp=userAns.split('|');uaStr=pp.length===2?`${pp[0]}あまり${pp[1]}`:userAns;}
+  logAttempt(stage,session.problem,uaStr,isCorrect,elapsed);
   const box=document.getElementById('question-box');
   const fb=document.getElementById('feedback-msg');
   if(isCorrect){
@@ -1803,7 +2064,7 @@ function submitAnswer(){
   updateProgress();
   updateDiffTier(isCorrect?elapsed:null,isCorrect);
   if(session.lives<=0){
-    setTimeout(()=>{alert('ライフがなくなりました。もう一度チャレンジしよう！');startStage(session.stageId);},800);
+    setTimeout(()=>{document.getElementById('gameover-popup').style.display='flex';},800);
     return;
   }
   if(session.correct>=REQUIRED_CORRECT){setTimeout(showClear,800);return;}
@@ -1930,6 +2191,7 @@ function generateComment(acc,streak,diffTier,newStages){
 function startNextSession(){
   state.sessionCount=(state.sessionCount||0)+1;
   saveState();
+  touchDailyStreak();
   sessMgr={
     startTime:null,totalMs:SESSION_MINUTES*60*1000,
     reviewScore:0,reviewTotal:0,reviewTimes:[],
@@ -1993,6 +2255,7 @@ function buildPrintReport(dateStr,elapsed,acc,revPct,avgRevTime,totalPct,totalC,
         </td></tr>
         <tr><td>最高連続正解</td><td>${sessMgr.bestStreak} 問連続</td></tr>
         <tr><td>難易度レベル</td><td>${DIFF_LABELS[sessMgr.lastDiffTier].text.replace(/[🐢⭐🔥]/g,'').trim()}</td></tr>
+        <tr><td>連続学習日数</td><td>${state.streakDays||1} 日連続</td></tr>
       </table>
     </div>
 
@@ -2030,6 +2293,128 @@ function buildPrintReport(dateStr,elapsed,acc,revPct,avgRevTime,totalPct,totalC,
 
 function printReport(){
   window.print();
+}
+
+// ============================
+// GAME OVER RETRY
+// ============================
+function retryStage(){
+  document.getElementById('gameover-popup').style.display='none';
+  startStage(session.stageId);
+}
+
+// ============================
+// PARENT REPORT (苦手分析)
+// ============================
+const TYPE_LABELS={add:'たし算',sub:'ひき算',mul:'かけ算(九九)',mul2:'かけ算(2けた)',div:'わり算',divr:'あまりのわり算'};
+const FMT_LABELS={blank:'虫食い算',three:'3つの数の計算',word:'文章題'};
+
+function pbarRow(label,ok,n,extra){
+  const pct=n>0?Math.round(ok/n*100):0;
+  const cls=pct>=80?'':pct>=60?'mid':'low';
+  return `<div class="pbar-row">
+    <div class="pbar-label">${label}</div>
+    <div class="pbar-track"><div class="pbar-fill ${cls}" style="width:${pct}%"></div></div>
+    <div class="pbar-val">${pct}%（${ok}/${n}問）${extra||''}</div>
+  </div>`;
+}
+
+function showParentReport(){
+  const log=state.log||[];
+  const daily=state.daily||{};
+  // --- 直近14日チャート ---
+  const days=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    days.push({ymd,label:`${d.getMonth()+1}/${d.getDate()}`,dat:daily[ymd]||{n:0,ok:0,ms:0}});
+  }
+  const maxN=Math.max(1,...days.map(d=>d.dat.n));
+  const chart=days.map(d=>`<div class="dbar">
+      <div class="dval">${d.dat.n||''}</div>
+      <div class="bar" style="height:${Math.round(d.dat.n/maxN*70)}px"></div>
+      <div class="dlabel">${d.label}</div>
+    </div>`).join('');
+  // --- 種類別の正答率 ---
+  const byType={};
+  const byFmt={};
+  let totalN=0,totalOk=0,totalMs=0;
+  log.forEach(e=>{
+    totalN++;totalOk+=e.ok;totalMs+=e.ms||0;
+    if(!byType[e.type])byType[e.type]={n:0,ok:0,ms:0};
+    byType[e.type].n++;byType[e.type].ok+=e.ok;byType[e.type].ms+=e.ms||0;
+    if(e.fmt&&e.fmt!=='std'){
+      if(!byFmt[e.fmt])byFmt[e.fmt]={n:0,ok:0};
+      byFmt[e.fmt].n++;byFmt[e.fmt].ok+=e.ok;
+    }
+  });
+  const typeRows=Object.keys(TYPE_LABELS).filter(t=>byType[t]).map(t=>{
+    const d=byType[t];
+    const avg=d.n>0?(d.ms/d.n/1000).toFixed(1):'—';
+    return pbarRow(TYPE_LABELS[t],d.ok,d.n,`<br>平均${avg}秒`);
+  }).join('')||'<div style="color:#90a4ae;font-size:0.8rem">まだ記録がありません</div>';
+  const fmtRows=Object.keys(FMT_LABELS).filter(f=>byFmt[f]).map(f=>
+    pbarRow(FMT_LABELS[f],byFmt[f].ok,byFmt[f].n)
+  ).join('');
+  // --- 苦手コメント ---
+  let weakMsg='';
+  const weak=Object.keys(byType).filter(t=>byType[t].n>=8&&byType[t].ok/byType[t].n<0.7)
+    .sort((x,y)=>byType[x].ok/byType[x].n-byType[y].ok/byType[y].n);
+  if(weak.length>0) weakMsg=`<div style="background:#fff8e1;border-radius:10px;padding:0.6rem;font-size:0.82rem;margin-top:0.5rem">💡 <strong>${TYPE_LABELS[weak[0]]}</strong>の正答率が低めです。該当ステージの復習がおすすめです。</div>`;
+  else if(totalN>=20) weakMsg=`<div style="background:#e8f5e9;border-radius:10px;padding:0.6rem;font-size:0.82rem;margin-top:0.5rem">✅ 大きな苦手は見られません。この調子で継続しましょう。</div>`;
+  // --- 間違えた問題（最新15件） ---
+  const misses=log.filter(e=>!e.ok).slice(-15).reverse();
+  const missRows=misses.map(e=>{
+    const d=new Date(e.t);
+    return `<tr>
+      <td>${d.getMonth()+1}/${d.getDate()}</td>
+      <td>${e.q}</td>
+      <td class="wrong-ans">${e.ua}</td>
+      <td class="right-ans">${e.ca}</td>
+    </tr>`;
+  }).join('');
+  const missTable=misses.length>0
+    ?`<table class="miss-table"><tr><th>日付</th><th>問題</th><th>答え</th><th>正解</th></tr>${missRows}</table>`
+    :'<div style="color:#90a4ae;font-size:0.8rem">間違えた問題はまだありません 🎉</div>';
+  const acc=totalN>0?Math.round(totalOk/totalN*100):0;
+  const avgAll=totalN>0?(totalMs/totalN/1000).toFixed(1):'—';
+
+  document.getElementById('parent-content').innerHTML=`
+    <div class="parent-card">
+      <h3>📌 サマリー（${state.playerName}さん）</h3>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;font-size:0.85rem">
+        <div style="flex:1;min-width:90px;background:#fff3e0;border-radius:10px;padding:0.5rem;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#e65100">🔥 ${state.streakDays||0}日</div>
+          <div style="font-size:0.7rem;color:#90a4ae">連続学習</div></div>
+        <div style="flex:1;min-width:90px;background:#e3f2fd;border-radius:10px;padding:0.5rem;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#1565c0">${totalN}問</div>
+          <div style="font-size:0.7rem;color:#90a4ae">直近の学習量</div></div>
+        <div style="flex:1;min-width:90px;background:#e8f5e9;border-radius:10px;padding:0.5rem;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#2e7d32">${acc}%</div>
+          <div style="font-size:0.7rem;color:#90a4ae">正答率</div></div>
+        <div style="flex:1;min-width:90px;background:#f3e5f5;border-radius:10px;padding:0.5rem;text-align:center">
+          <div style="font-size:1.3rem;font-weight:900;color:#6a1b9a">${avgAll}秒</div>
+          <div style="font-size:0.7rem;color:#90a4ae">平均回答時間</div></div>
+      </div>
+    </div>
+    <div class="parent-card">
+      <h3>📅 直近14日間の学習量（問題数）</h3>
+      <div class="daychart">${chart}</div>
+    </div>
+    <div class="parent-card">
+      <h3>📊 計算の種類別 正答率</h3>
+      ${typeRows}
+      ${fmtRows?`<div style="font-size:0.75rem;color:#90a4ae;margin:0.6rem 0 0.3rem">▼ 思考問題（むずかしいレベルで出題）</div>${fmtRows}`:''}
+      ${weakMsg}
+    </div>
+    <div class="parent-card">
+      <h3>❌ 間違えた問題（最新15件）</h3>
+      ${missTable}
+    </div>
+    <div style="font-size:0.7rem;color:#b0bec5;text-align:center;padding-bottom:1rem">
+      ※記録はこの端末のブラウザ内にのみ保存されます（直近400問・60日分）
+    </div>`;
+  showScreen('parent');
 }
 
 // ============================
