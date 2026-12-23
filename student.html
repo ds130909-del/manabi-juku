@@ -2,147 +2,207 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>まなび塾 | 算数学習</title>
 <style>
-:root {
-  --primary:#4A90D9; --accent:#F5A623; --green:#27ae60; --red:#e74c3c;
-  --purple:#8e44ad; --bg:#FFF9F0; --text:#2d3748; --muted:#718096;
-  --border:#e2e8f0;
+:root{
+  --paper:#fbfefd;--line:#cfe8e6;--ink:#26323d;--sub:#5b6b78;
+  --pen:#d6302b;--cover:#0b7a75;--cover-d:#075e5a;--mark:#ffd84d;
+  --blue:#2f7fd1;--orange:#f0962a;
+  /* 旧画面（まとめ・保護者）で使う名前 */
+  --primary:#0b7a75;--accent:#f0962a;--green:#0b7a75;--red:#d6302b;--purple:#0b7a75;
+  --bg:#eef6f5;--text:#26323d;--muted:#5b6b78;--border:#cddcdb;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;}
+button:focus-visible,input:focus-visible{outline:4px solid var(--mark);outline-offset:2px;}
+body{
+  font-family:'Hiragino Maru Gothic ProN','UD Digi Kyokasho N-R','BIZ UDPGothic','Hiragino Sans','Noto Sans JP',sans-serif;
+  color:var(--ink);background:var(--paper);min-height:100vh;overflow-x:hidden;
+}
+/* 方眼ノート */
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:24px 24px;}
+.screen.active{display:flex;}
+.wrap{width:100%;max-width:600px;margin:0 auto;padding:0 16px;}
 
-/* ===== SCREENS ===== */
-.screen{display:none;min-height:100vh;}
-.screen.active{display:flex;flex-direction:column;}
+/* ボタン */
+.main-btn{display:block;width:100%;min-height:60px;padding:0.7rem 1rem;border:none;border-radius:12px;background:var(--cover);color:#fff;font-size:1.2rem;font-weight:700;box-shadow:0 4px 0 var(--cover-d);}
+.main-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cover-d);}
+.sub-btn{display:block;width:100%;min-height:52px;margin-top:0.8rem;border:2px solid var(--cover);border-radius:12px;background:#fff;color:var(--cover-d);font-size:1rem;font-weight:700;}
+.back-btn,.end-sess-btn,.mute-btn,.parent-btn{min-height:44px;min-width:44px;padding:0 0.7rem;border:1.5px solid #9fb9b7;border-radius:10px;background:#fff;color:var(--ink);font-size:0.9rem;font-weight:700;white-space:nowrap;}
 
-/* ===== SESSION HEADER (shared) ===== */
-.sess-header{
-  background:white;padding:0.7rem 1rem;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:2px solid var(--border);
-  position:sticky;top:0;z-index:20;
-}
-.sess-player{display:flex;align-items:center;gap:0.5rem;}
-.sess-player .avatar{font-size:1.6rem;}
-.sess-player .name{font-weight:900;font-size:0.95rem;}
-.sess-player .stars{color:var(--accent);font-size:0.8rem;}
-.sess-timer{
-  font-size:1.3rem;font-weight:900;padding:0.3rem 0.8rem;
-  border-radius:10px;background:#f0f4ff;color:var(--primary);
-  border:2px solid var(--primary);letter-spacing:1px;transition:all 0.3s;
-}
-.sess-timer.warn{background:#fff3cd;color:#e65100;border-color:#e65100;}
-.sess-timer.danger{background:#ffe0e0;color:var(--red);border-color:var(--red);animation:timerPulse 1s infinite;}
-@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.end-sess-btn{
-  background:none;border:1px solid var(--border);border-radius:8px;
-  padding:0.3rem 0.7rem;font-size:0.78rem;color:var(--muted);cursor:pointer;
-}
-.mute-btn{
-  background:none;border:1px solid var(--border);border-radius:8px;
-  padding:0.3rem 0.5rem;font-size:1rem;cursor:pointer;line-height:1;
-}
+/* 表紙 = ログイン */
+#screen-login{background:var(--cover);align-items:center;justify-content:center;padding:20px;}
+.cover{width:100%;max-width:400px;background:#fff;border-radius:6px 16px 16px 6px;border-left:18px solid var(--mark);padding:1.6rem 1.3rem;}
+.cover h1{font-size:2.3rem;letter-spacing:0.06em;text-align:center;}
+.cover .mascot{font-size:3.6rem;text-align:center;line-height:1.3;}
+.cover label,.field-label{display:block;font-weight:700;margin:1.1rem 0 0.4rem;}
+.name-input{width:100%;height:56px;padding:0 0.8rem;font:inherit;font-size:1.3rem;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);}
+.grade-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1.2rem;}
+.grade-pick button,.tabs button{min-height:48px;border:2px solid var(--cover);background:#fff;font-size:1rem;font-weight:700;border-radius:10px;color:var(--cover-d);}
+.grade-pick button[aria-pressed=true]{background:var(--cover);color:#fff;}
+.players{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.players button{min-height:56px;padding:0 1rem;border:2px solid var(--ink);border-radius:10px;background:var(--mark);font-size:1.1rem;font-weight:700;}
 
-/* ===== LOGIN ===== */
-#screen-login{
-  align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:2rem;
-}
-.login-box{
-  background:white;border-radius:24px;padding:2.5rem 2rem;
-  width:100%;max-width:380px;text-align:center;
-  box-shadow:0 20px 60px rgba(0,0,0,0.25);
-  animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
-}
-@keyframes popIn{from{transform:scale(0.8);opacity:0;}to{transform:scale(1);opacity:1;}}
-.mascot{font-size:5rem;margin-bottom:0.5rem;animation:bounce 2s infinite;}
-@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
-.login-box h1{font-size:1.8rem;font-weight:900;color:var(--purple);margin-bottom:0.3rem;}
-.login-box p{color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;}
-.name-input{
-  width:100%;padding:1rem;font-size:1.2rem;text-align:center;
-  border:3px solid var(--border);border-radius:12px;outline:none;
-  font-family:inherit;transition:border-color 0.2s;margin-bottom:1rem;
-}
-.name-input:focus{border-color:var(--purple);}
-.start-btn{
-  width:100%;padding:1rem;background:linear-gradient(135deg,#667eea,#764ba2);
-  color:white;border:none;border-radius:12px;font-size:1.2rem;
-  font-weight:900;font-family:inherit;cursor:pointer;transition:transform 0.2s;
-}
-.start-btn:hover{transform:translateY(-2px);}
+/* ホーム */
+.home-head{display:flex;align-items:center;gap:0.6rem;padding:12px 0;}
+.home-head .avatar{font-size:2.6rem;line-height:1;}
+.home-head .who{flex:1;min-width:0;}
+.home-head .name{font-weight:700;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.home-head .lv{font-size:0.78rem;color:var(--sub);font-weight:700;}
+.exp-bar{height:8px;max-width:150px;background:#dcebea;border-radius:4px;overflow:hidden;margin-top:4px;}
+.exp-fill{height:100%;background:var(--orange);transition:width .7s;}
+.course{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:16px;margin-bottom:24px;}
+.course h2{font-size:1.45rem;}
+.course p{margin:0.3rem 0 1rem;line-height:1.6;color:var(--sub);font-weight:700;font-size:0.92rem;word-break:keep-all;overflow-wrap:anywhere;}
+.week{display:grid;grid-template-columns:repeat(7,1fr);border:1.5px solid var(--ink);margin-bottom:14px;}
+.week div{border-right:1px solid var(--ink);text-align:center;font-size:0.78rem;font-weight:700;padding-top:3px;height:62px;}
+.week div:last-child{border-right:none;}
+.week .today{background:#fff6cf;}
+.week svg{width:36px;height:36px;display:block;margin:0 auto;}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px;}
+.tabs button[aria-pressed=true]{background:var(--cover);color:#fff;}
+.sec-title{font-size:1.2rem;margin:0 0 8px;}
+.index{list-style:none;background:#fff;border-top:2px solid var(--ink);margin-bottom:28px;}
+.index button{width:100%;min-height:62px;display:flex;align-items:center;gap:0.7rem;text-align:left;background:none;border:none;border-bottom:1.5px solid var(--line);padding:6px 8px;}
+.index button.next{background:#fff6cf;}
+.index .no{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border:2px solid var(--ink);font-weight:700;}
+.index .ic{width:46px;height:42px;flex-shrink:0;}
+.index .ti{flex:1;min-width:0;font-weight:700;font-size:1.05rem;}
+.index .ti small{display:block;font-size:0.8rem;color:var(--sub);font-weight:700;margin-top:2px;}
+.index .st{font-size:1.1rem;letter-spacing:1px;color:var(--pen);white-space:nowrap;font-weight:700;}
+.index .st small{font-size:0.82rem;letter-spacing:0;color:var(--cover-d);}
+.index button:disabled{opacity:.5;cursor:default;}
+.home-foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:28px;}
 
-/* ===== REVIEW TEST ===== */
-#screen-review{background:#f0f7ff;}
-.review-header{
-  background:linear-gradient(135deg,#667eea,#764ba2);
-  color:white;padding:1rem 1.2rem;text-align:center;
-}
-.review-header h2{font-size:1.2rem;font-weight:900;margin-bottom:0.2rem;}
-.review-header p{font-size:0.85rem;opacity:0.9;}
-.review-progress{
-  background:white;padding:0.7rem 1rem;
-  display:flex;align-items:center;gap:0.8rem;border-bottom:1px solid var(--border);
-}
-.rev-prog-bar{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
-.rev-prog-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:5px;transition:width 0.4s;}
-.rev-q-num{font-weight:700;font-size:0.9rem;color:var(--purple);white-space:nowrap;}
+/* 問題 */
+.prob-header{display:flex;align-items:center;gap:0.7rem;padding:10px 0;}
+.prob-header h2{font-size:1.05rem;}
+.prob-header p{font-size:0.8rem;color:var(--sub);font-weight:700;}
+.prob-header .grow{flex:1;min-width:0;}
+.marks{display:flex;gap:3px;margin-bottom:10px;}
+.marks span{flex:1;max-width:44px;height:26px;border:1.5px solid #8fa9a7;background:#fff;color:var(--pen);font-weight:700;display:grid;place-items:center;font-size:1rem;line-height:1;}
+.marks .now{background:#fff1b0;border-color:var(--ink);}
+.timer-bar-wrap{height:8px;background:#dcebea;margin-bottom:8px;}
+.timer-bar{height:100%;background:var(--cover);}
+#prob-body{flex:1;display:flex;flex-direction:column;}
+.question-box{position:relative;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px 12px;text-align:center;flex:1;max-height:520px;display:flex;flex-direction:column;justify-content:center;}
+.question-hint{font-size:0.9rem;font-weight:700;color:var(--sub);}
+.question-hint:empty{display:none;}
+.question-text{font-size:2.9rem;font-weight:700;line-height:1.35;margin:6px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.12em 0.22em;}
+.question-text.word{display:block;font-size:1.25rem;line-height:1.85;text-align:left;max-width:440px;margin:6px auto;}
+.question-text.puzzle{display:block;font-size:1.15rem;line-height:1.6;}
+.q-op{color:var(--blue);}
+.cell{display:inline-grid;place-items:center;min-width:1.55em;height:1.3em;padding:0 0.15em;border:3px solid var(--ink);background:#fffbe6;color:var(--ink);line-height:1;white-space:nowrap;}
+.ans-row{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:1.8rem;font-weight:700;margin-top:8px;}
+.ans-row small{font-size:1.05rem;}
+.feedback-msg{font-size:1.1rem;font-weight:700;min-height:1.6rem;margin-top:4px;color:var(--cover-d);}
+.feedback-msg.ng{color:var(--pen);}
+.speak-btn{align-self:center;min-height:44px;padding:0 1rem;border:1.5px solid #9fb9b7;border-radius:22px;background:#fff;font-size:0.9rem;font-weight:700;}
+.maru{position:absolute;inset:0;margin:auto;width:min(80%,300px);height:80%;pointer-events:none;display:none;}
+.maru path{fill:none;stroke:var(--pen);stroke-width:4;stroke-linecap:round;opacity:.85;stroke-dasharray:640;stroke-dashoffset:640;}
+.question-box.correct .maru{display:block;}
+.question-box.correct .maru path{animation:draw .4s ease-out forwards;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+.numpad-area{position:sticky;bottom:0;z-index:5;padding:10px 0 max(12px,env(safe-area-inset-bottom));}
+.numpad{display:flex;flex-wrap:wrap;gap:7px;}
+.num-btn{height:clamp(50px,8.4vh,74px);flex:0 0 calc(20% - 5.6px);border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:1.7rem;font-weight:700;box-shadow:0 3px 0 #b9cccb;}
+.num-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b9cccb;}
+.num-btn.del-btn{order:1;flex:1;font-size:1.1rem;}
+.num-btn.sep-btn{order:2;flex:1.2;font-size:1.2rem;background:var(--mark);}
+.num-btn.ok-btn{order:3;flex:2;font-size:1.25rem;background:var(--cover);border-color:var(--cover-d);color:#fff;box-shadow:0 3px 0 var(--cover-d);}
+.num-btn.ok-btn:disabled{opacity:.6;}
+.go-next-btn{display:none;}
 
-/* Shared problem area styles */
-.problem-area{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:1.2rem 1rem 0.5rem;
+/* ヒント */
+.figure{display:none;background:#eef6fc;border-radius:6px;padding:0.6rem;margin-top:6px;}
+.fig-text{font-size:0.98rem;font-weight:700;line-height:1.55;color:#1d4e80;}
+.frames{display:flex;justify-content:center;gap:0.8rem;flex-wrap:wrap;margin-bottom:4px;}
+.dots{display:grid;gap:4px;justify-content:center;margin-bottom:4px;}
+.dots i{width:15px;height:15px;border-radius:50%;display:block;border:2px solid transparent;}
+.dots i.p{background:var(--blue);}.dots i.s{background:var(--orange);}
+.dots i.q{background:#fff;border-color:var(--blue);}.dots i.x{background:#fff;border:2px dashed #8aa0ae;}
+.dots i.none{background:#dfe8f1;}
+.dots.many{gap:2px;}.dots.many i{width:10px;height:10px;}
+.frames .dots{background:#fff;padding:6px;}
+.hissan{margin:0 auto 4px;border-collapse:collapse;font-weight:700;font-size:1.4rem;line-height:1.2;}
+.hissan th{font-size:0.7rem;color:var(--sub);padding:0 0.4rem;}.hissan td{padding:0 0.6rem;text-align:center;}
+.hissan .last td{border-bottom:3px solid var(--ink);}
+.question-hint,.question-text.word,.question-text.puzzle,.feedback-msg,.fig-text{word-break:keep-all;overflow-wrap:anywhere;}
+
+/* パズルの図 */
+.pz{display:block;margin:4px auto;max-width:100%;}
+.pyr{display:flex;flex-direction:column;align-items:center;margin:8px 0;font-size:1.6rem;font-weight:700;line-height:1;}
+.pyr div{display:flex;}
+.pyr span{width:84px;height:50px;display:grid;place-items:center;border:2px solid var(--ink);margin:-1px;background:#fff;}
+.pyr span.lit{background:#e3f0fb;}.pyr span[data-ans]{background:#fff1b0;border-width:3px;}
+.seq{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;font-size:1.45rem;font-weight:700;margin:12px 0;line-height:1;}
+.seq span{min-width:46px;height:50px;padding:0 5px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:25px;background:#fff;}
+.seq span[data-ans]{border-radius:4px;background:#fff1b0;border-width:3px;}
+.eqs{display:inline-block;text-align:left;font-size:1.75rem;font-weight:700;line-height:1.55;margin:4px 0;}
+.eqs .q{border-top:2px dashed #9fb9b7;padding-top:6px;margin-top:4px;display:flex;align-items:center;gap:0.3em;}
+.coins{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin:10px auto;max-width:360px;}
+.coin{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1rem;line-height:1;border:3px solid;}
+.c1{background:#edf1f3;border-color:#9fabb3;width:42px;height:42px;}.c5{background:#f3dc92;border-color:#b98f1f;}
+.c10{background:#dfa77c;border-color:#96592c;}.c50{background:#dde4e8;border-color:#7d8b95;}
+.c100{background:#cfd8de;border-color:#5f6f7a;width:56px;height:56px;}
+.tag{border:2px solid var(--ink);border-radius:6px;background:#fff;padding:6px 12px;font-weight:700;font-size:1.15rem;}
+
+/* おはなし・クリア */
+#screen-chapter,#screen-story,#screen-clear{align-items:center;justify-content:center;padding:20px;}
+.sheet{width:100%;max-width:440px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:22px 18px;text-align:center;}
+.sheet .big{font-size:4rem;line-height:1.3;}
+.sheet h2{font-size:1.5rem;margin:4px 0 10px;}
+.sheet .small{font-size:0.88rem;color:var(--sub);font-weight:700;}
+.story-text{text-align:left;line-height:1.9;font-size:1.02rem;margin:12px 0 20px;white-space:pre-line;}
+.hana{width:170px;height:170px;margin:0 auto;display:block;}
+.hana path{fill:none;stroke:var(--pen);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.3s ease-out forwards;}
+.week svg path{fill:none;stroke:var(--pen);stroke-width:7;stroke-linecap:round;}
+.clear-stars{font-size:2.2rem;color:var(--pen);letter-spacing:4px;line-height:1.3;}
+.clear-stats{display:flex;justify-content:center;gap:1.4rem;margin:8px 0 12px;font-weight:700;}
+.clear-stats b{font-size:1.6rem;}
+.story-outro{border-left:4px solid var(--mark);padding:4px 0 4px 12px;text-align:left;line-height:1.8;margin:12px 0 18px;font-size:0.98rem;}
+
+/* しんか */
+#evo-popup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,40,50,.7);z-index:500;padding:20px;}
+.evo-chars{font-size:3.2rem;}
+
+/* まとめ */
+#screen-summary,#screen-parent{background:var(--bg);}
+.summary-hero{background:var(--cover);color:#fff;padding:1.3rem;text-align:center;}
+.summary-hero h2{font-size:1.4rem;}
+.summary-body{width:100%;padding:1rem;max-width:560px;margin:0 auto;}
+.summary-card{background:#fff;border-radius:6px;padding:1.1rem;margin-bottom:0.9rem;}
+.summary-card h3{font-size:1rem;margin-bottom:0.7rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;text-align:center;}
+.stat-cell .num{font-size:1.6rem;font-weight:700;color:var(--cover-d);}
+.stat-cell .lbl{font-size:0.78rem;color:var(--sub);}
+.ops-bar{height:14px;background:#dcebea;overflow:hidden;margin-bottom:0.4rem;}
+.ops-fill{height:100%;background:var(--cover);}
+.ops-detail{display:flex;justify-content:space-between;font-size:0.85rem;}
+.auto-comment{font-size:0.95rem;line-height:1.7;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:0.88rem;line-height:1.5;}
+.setting-btn{flex-shrink:0;min-height:44px;padding:0 1rem;border-radius:10px;border:2px solid var(--cover);background:#fff;font-weight:700;}
+
+/* 背の低い画面・ヒント表示中 */
+@media (max-width:600px){
+  .question-text{font-size:2.5rem;}
+  .hinting .speak-btn,.hinting .prob-header p{display:none;}
+  .hinting .question-box{padding:6px 10px;}
+  .hinting .question-text{font-size:2rem;margin:2px 0;}
+  .hinting .question-text.word{font-size:1rem;line-height:1.5;}
+  .hinting .question-text.puzzle{font-size:1rem;line-height:1.4;}
+  .hinting .ans-row{font-size:1.5rem;margin-top:2px;}
+  .hinting .fig-text{font-size:0.88rem;line-height:1.4;}
+  .hinting .prob-header{padding:4px 0;}
+  .hinting .marks{margin-bottom:5px;}
 }
-.diff-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;font-size:0.82rem;}
-.diff-badge{
-  display:inline-flex;align-items:center;gap:0.3rem;
-  padding:0.25rem 0.7rem;border-radius:20px;font-weight:700;font-size:0.82rem;transition:all 0.4s;
-}
-.diff-badge.easy{background:#e8f5e9;color:#2e7d32;}
-.diff-badge.normal{background:#fff3e0;color:#e65100;}
-.diff-badge.hard{background:#fce4ec;color:#b71c1c;}
-.speed-badge{font-size:0.78rem;color:var(--muted);padding:0.25rem 0.6rem;background:#f0f0f0;border-radius:20px;}
-.timer-bar-wrap{width:100%;max-width:360px;height:6px;background:var(--border);border-radius:3px;margin-bottom:0.6rem;overflow:hidden;}
-.timer-bar{height:100%;border-radius:3px;width:100%;transition:width 0.1s linear,background 0.5s;background:var(--green);}
-.question-box{
-  background:white;border-radius:20px;padding:1.5rem;
-  text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.1);
-  width:100%;max-width:360px;margin-bottom:1rem;
-  border:3px solid transparent;transition:border-color 0.3s;
-}
-.question-box.correct{border-color:var(--green);animation:correctShake 0.4s;}
-.question-box.wrong{border-color:var(--red);animation:wrongShake 0.4s;}
-@keyframes correctShake{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.question-hint{font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;}
-.question-text{
-  font-size:3rem;font-weight:900;letter-spacing:4px;color:var(--text);
-  display:flex;align-items:center;justify-content:center;gap:0.3rem;flex-wrap:wrap;
-}
-.q-op{color:var(--primary);}
-.q-blank{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:1.3em;height:1.15em;border:3px dashed var(--purple);border-radius:10px;
-  color:var(--purple);background:#f7f3ff;font-size:0.85em;
-}
-.question-text.word{
-  font-size:1.15rem;font-weight:700;letter-spacing:normal;line-height:1.8;
-  text-align:left;display:block;
-}
-.day-streak-badge{
-  display:inline-flex;align-items:center;gap:0.25rem;
-  font-size:0.72rem;font-weight:800;color:#e65100;background:#fff3e0;
-  padding:0.15rem 0.5rem;border-radius:12px;white-space:nowrap;
-}
-.parent-btn{
-  border:none;background:#eceff1;color:#455a64;font-weight:700;
-  padding:0.35rem 0.7rem;border-radius:10px;font-size:0.75rem;cursor:pointer;
-}
-/* Parent report screen */
-#screen-parent{background:#f5f7fa;overflow-y:auto;}
-.parent-wrap{max-width:520px;margin:0 auto;padding:1rem;}
-.parent-card{background:white;border-radius:16px;padding:1rem;margin-bottom:0.9rem;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important;}}
+.parent-wrap{width:100%;max-width:560px;margin:0 auto;padding:1rem;}
+.parent-card{background:white;border-radius:6px;padding:1rem;margin-bottom:0.9rem;}
 .parent-card h3{font-size:0.95rem;margin-bottom:0.6rem;color:#37474f;}
 .pbar-row{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;margin-bottom:0.4rem;}
 .pbar-label{width:88px;flex-shrink:0;font-weight:700;color:#546e7a;}
@@ -154,205 +214,13 @@ body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:
 .daychart{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:0.3rem;}
 .daychart .dbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
 .daychart .dbar .bar{width:100%;background:linear-gradient(180deg,#90caf9,#42a5f5);border-radius:4px 4px 0 0;min-height:2px;}
-.daychart .dbar .dlabel{font-size:0.55rem;color:#90a4ae;white-space:nowrap;}
+.daychart .dbar .dlabel{font-size:0.55rem;color:#5b6b78;white-space:nowrap;}
 .daychart .dbar .dval{font-size:0.6rem;color:#546e7a;font-weight:700;}
 .miss-table{width:100%;border-collapse:collapse;font-size:0.78rem;}
 .miss-table td,.miss-table th{padding:0.35rem 0.3rem;border-bottom:1px solid #eceff1;text-align:left;}
-.miss-table th{color:#90a4ae;font-weight:700;font-size:0.7rem;}
+.miss-table th{color:#5b6b78;font-weight:700;font-size:0.7rem;}
 .miss-table .wrong-ans{color:#e53935;font-weight:700;}
 .miss-table .right-ans{color:#43a047;font-weight:700;}
-.gameover-popup{
-  position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;
-  align-items:center;justify-content:center;z-index:200;
-}
-.gameover-popup .go-box{
-  background:white;border-radius:20px;padding:1.6rem 1.4rem;text-align:center;max-width:300px;width:85%;
-  box-shadow:0 10px 40px rgba(0,0,0,0.25);
-}
-.gameover-popup .go-box .go-emoji{font-size:2.6rem;margin-bottom:0.4rem;}
-.gameover-popup .go-box button{
-  margin-top:0.9rem;border:none;background:var(--primary,#667eea);color:white;font-weight:800;
-  padding:0.7rem 1.4rem;border-radius:14px;font-size:1rem;cursor:pointer;
-}
-.answer-display{
-  font-size:3rem;font-weight:900;color:var(--purple);min-width:80px;
-  border-bottom:4px solid var(--purple);padding:0 0.3rem;min-height:1.2em;
-  display:inline-block;text-align:center;
-}
-.answer-display.empty{border-color:#ccc;}
-.feedback-msg{font-size:1.1rem;font-weight:700;min-height:1.5rem;margin-top:0.5rem;}
-.feedback-msg.ok{color:var(--green);}
-.feedback-msg.ng{color:var(--red);}
-.numpad-area{width:100%;max-width:360px;padding-bottom:1rem;}
-.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;}
-.num-btn{
-  aspect-ratio:1.2;border-radius:14px;border:none;cursor:pointer;
-  font-size:1.8rem;font-weight:900;font-family:inherit;
-  background:white;box-shadow:0 3px 8px rgba(0,0,0,0.12);
-  transition:transform 0.1s,box-shadow 0.1s;color:var(--text);
-  display:flex;align-items:center;justify-content:center;
-}
-.num-btn:active{transform:scale(0.94);box-shadow:0 1px 4px rgba(0,0,0,0.1);}
-.num-btn.del-btn{background:#fff0f0;color:var(--red);font-size:1.4rem;}
-.num-btn.ok-btn{background:linear-gradient(135deg,var(--green),#219a52);color:white;font-size:1.5rem;}
-.num-btn.ok-btn:disabled{background:#ccc;cursor:not-allowed;}
-
-/* Review result */
-.review-result{
-  background:white;border-radius:20px;padding:1.5rem;
-  text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.1);
-  width:100%;max-width:360px;animation:popIn 0.4s ease;
-}
-.rev-score{font-size:3.5rem;font-weight:900;color:var(--purple);}
-.rev-score-label{font-size:0.9rem;color:var(--muted);margin-bottom:1rem;}
-.rev-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin:1rem 0;}
-.rev-detail-item{background:var(--bg);border-radius:10px;padding:0.6rem;}
-.rev-detail-num{font-size:1.4rem;font-weight:900;color:var(--primary);}
-.rev-detail-lbl{font-size:0.75rem;color:var(--muted);}
-.proceed-btn{
-  width:100%;padding:0.9rem;background:linear-gradient(135deg,#667eea,#764ba2);
-  color:white;border:none;border-radius:12px;font-size:1.1rem;
-  font-weight:900;font-family:inherit;cursor:pointer;margin-top:0.5rem;
-}
-
-/* ===== MAP ===== */
-#screen-map{background:linear-gradient(180deg,#87CEEB 0%,#98FB98 60%,#90EE90 100%);}
-
-/* Overall progress bar */
-.overall-progress{
-  background:rgba(255,255,255,0.92);margin:0.8rem;border-radius:16px;
-  padding:1rem 1.2rem;box-shadow:0 2px 8px rgba(0,0,0,0.1);
-}
-.op-title{font-size:0.85rem;font-weight:700;color:var(--muted);margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;}
-.op-pct{font-size:1.1rem;font-weight:900;color:var(--purple);}
-.op-bar{height:16px;background:var(--border);border-radius:8px;overflow:hidden;position:relative;margin-bottom:0.5rem;}
-.op-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:8px;transition:width 0.8s;}
-.op-markers{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);}
-.op-grade-badges{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;}
-.op-grade-badge{
-  padding:0.2rem 0.6rem;border-radius:12px;font-size:0.75rem;font-weight:700;
-  border:2px solid transparent;
-}
-.op-grade-badge.complete{background:#e8f5e9;color:#2e7d32;border-color:#2e7d32;}
-.op-grade-badge.partial{background:#fff3e0;color:#e65100;border-color:#e65100;}
-.op-grade-badge.locked{background:#f5f5f5;color:#aaa;border-color:#ddd;}
-
-.map-title{text-align:center;padding:0.5rem 0 0.3rem;font-size:1.2rem;font-weight:900;color:#2c3e50;}
-.grade-section{padding:0.5rem 1rem 1rem;}
-.grade-banner{
-  display:flex;align-items:center;gap:0.6rem;
-  background:rgba(255,255,255,0.8);border-radius:12px;padding:0.6rem 1rem;
-  margin-bottom:0.8rem;font-weight:900;font-size:1rem;
-  box-shadow:0 2px 6px rgba(0,0,0,0.1);
-}
-.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;}
-.stage-btn{
-  aspect-ratio:1;border-radius:16px;border:none;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0.3rem;font-family:inherit;font-weight:700;transition:transform 0.2s;
-  box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;padding:0.5rem;
-}
-.stage-btn:active{transform:scale(0.96);}
-.stage-btn.locked{background:#ccc;cursor:not-allowed;color:#999;}
-.stage-btn.locked:active{transform:none;}
-.stage-btn.available{background:linear-gradient(135deg,#f6d365,#fda085);color:white;}
-.stage-btn.available:hover{transform:translateY(-3px);}
-.stage-btn.cleared{background:linear-gradient(135deg,#84fab0,#8fd3f4);color:#1a5276;}
-.stage-btn.cleared:hover{transform:translateY(-3px);}
-.stage-num{font-size:1.4rem;font-weight:900;}
-.stage-name{font-size:0.7rem;text-align:center;line-height:1.2;}
-.stage-stars{font-size:0.8rem;}
-.cleared-badge{
-  position:absolute;top:4px;right:4px;background:var(--green);color:white;
-  border-radius:50%;width:20px;height:20px;font-size:0.6rem;
-  display:flex;align-items:center;justify-content:center;font-weight:900;
-}
-
-/* ===== PROBLEM SCREEN ===== */
-#screen-problem{background:var(--bg);}
-.prob-header{
-  background:white;padding:0.8rem 1rem;display:flex;align-items:center;
-  gap:0.8rem;border-bottom:2px solid #f0f0f0;
-}
-.back-btn{
-  background:var(--bg);border:1px solid var(--border);border-radius:8px;
-  padding:0.4rem 0.7rem;cursor:pointer;font-size:0.85rem;color:var(--muted);
-}
-.stage-title-bar{flex:1;}
-.stage-title-bar h2{font-size:1rem;font-weight:900;}
-.stage-title-bar p{font-size:0.78rem;color:var(--muted);}
-.prob-hearts{font-size:1.2rem;letter-spacing:2px;}
-.progress-section{padding:0.8rem 1rem;background:white;border-bottom:1px solid #f0f0f0;}
-.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem;}
-.prog-bar{height:12px;background:var(--border);border-radius:6px;overflow:hidden;}
-.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),#27ae60);border-radius:6px;transition:width 0.5s;}
-
-/* ===== STAGE CLEAR ===== */
-#screen-clear{
-  align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#f6d365 0%,#fda085 100%);
-  padding:2rem;text-align:center;
-}
-.clear-box{
-  background:white;border-radius:24px;padding:2.5rem 2rem;
-  width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.2);
-  animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
-}
-.clear-icon{font-size:5rem;margin-bottom:0.5rem;animation:spin 1s ease;}
-@keyframes spin{from{transform:rotate(-20deg) scale(0.5);}to{transform:rotate(0deg) scale(1);}}
-.clear-box h2{font-size:2rem;font-weight:900;color:var(--accent);margin-bottom:0.3rem;}
-.clear-box p{color:var(--muted);margin-bottom:1.5rem;}
-.clear-stars{font-size:2.5rem;letter-spacing:0.2rem;margin-bottom:1rem;}
-.clear-stats{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1.5rem;}
-.cs-item{background:var(--bg);border-radius:10px;padding:0.7rem;}
-.cs-num{font-size:1.6rem;font-weight:900;color:var(--primary);}
-.cs-label{font-size:0.78rem;color:var(--muted);}
-.next-btn{
-  width:100%;padding:1rem;background:linear-gradient(135deg,#667eea,#764ba2);
-  color:white;border:none;border-radius:12px;font-size:1.1rem;
-  font-weight:900;font-family:inherit;cursor:pointer;margin-bottom:0.7rem;
-}
-.map-btn{
-  width:100%;padding:0.8rem;background:white;border:2px solid var(--border);
-  border-radius:12px;font-size:1rem;font-weight:700;font-family:inherit;
-  cursor:pointer;color:var(--muted);
-}
-
-/* ===== SESSION SUMMARY ===== */
-#screen-summary{background:var(--bg);overflow-y:auto;}
-.summary-hero{
-  background:linear-gradient(135deg,#667eea,#764ba2);
-  color:white;padding:1.5rem;text-align:center;
-}
-.summary-hero h2{font-size:1.5rem;font-weight:900;margin-bottom:0.3rem;}
-.summary-hero p{opacity:0.9;font-size:0.9rem;}
-.summary-body{padding:1rem;max-width:500px;margin:0 auto;}
-.summary-card{
-  background:white;border-radius:16px;padding:1.2rem;
-  box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:1rem;
-}
-.summary-card h3{font-size:0.9rem;font-weight:700;color:var(--muted);margin-bottom:0.8rem;text-transform:uppercase;letter-spacing:1px;}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;}
-.stat-cell{background:var(--bg);border-radius:10px;padding:0.6rem;text-align:center;}
-.stat-cell .num{font-size:1.5rem;font-weight:900;color:var(--primary);}
-.stat-cell .lbl{font-size:0.72rem;color:var(--muted);}
-.overall-prog-summary{margin-top:0.5rem;}
-.ops-bar{height:14px;background:var(--border);border-radius:7px;overflow:hidden;margin-bottom:0.4rem;}
-.ops-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:7px;transition:width 1s;}
-.ops-detail{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);}
-.auto-comment{
-  background:#f0f7ff;border-left:4px solid var(--primary);
-  padding:0.8rem 1rem;border-radius:0 8px 8px 0;font-size:0.9rem;line-height:1.6;
-}
-.summary-actions{display:flex;flex-direction:column;gap:0.7rem;margin-bottom:2rem;}
-.action-btn{
-  width:100%;padding:0.9rem;border:none;border-radius:12px;
-  font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;
-}
-.btn-print{background:#2c3e50;color:white;}
-.btn-next-sess{background:linear-gradient(135deg,#27ae60,#219a52);color:white;}
-.btn-map{background:white;border:2px solid var(--border);color:var(--muted);}
-
 /* ===== PRINTABLE REPORT ===== */
 .print-only{display:none;}
 
@@ -402,597 +270,338 @@ body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:
 }
 .report-footer{margin-top:1rem;font-size:0.78rem;color:#999;text-align:center;border-top:1px solid #eee;padding-top:0.5rem;}
 
-/* ===== STORY INTRO ===== */
-#screen-story{
-  align-items:center;justify-content:center;padding:2rem;
-}
-.story-card{
-  background:white;border-radius:24px;padding:2rem 1.5rem;
-  width:100%;max-width:400px;text-align:center;
-  box-shadow:0 20px 60px rgba(0,0,0,0.2);
-  animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
-}
-.story-setting{font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;font-weight:700;letter-spacing:1px;}
-.story-char{font-size:5rem;margin:0.3rem 0;animation:bounce 2s infinite;}
-.story-char-name{font-size:1rem;font-weight:900;color:var(--purple);margin-bottom:1rem;}
-.story-text{
-  font-size:1rem;line-height:1.9;color:var(--text);
-  background:var(--bg);border-radius:12px;padding:1rem;margin-bottom:1.2rem;
-  text-align:left;
-}
-.story-start-btn{
-  width:100%;padding:0.9rem;
-  background:linear-gradient(135deg,#f6d365,#fda085);
-  color:white;border:none;border-radius:12px;font-size:1.1rem;
-  font-weight:900;font-family:inherit;cursor:pointer;
-}
-/* Story text above math expression */
-.story-sentence{
-  font-size:0.95rem;line-height:1.8;color:var(--text);
-  margin-bottom:0.7rem;text-align:left;
-  border-left:3px solid var(--accent);padding-left:0.7rem;
-}
-/* Story outro in clear screen */
-.story-outro{
-  background:linear-gradient(135deg,#fff9f0,#fff3e0);
-  border-radius:12px;padding:0.9rem 1rem;margin:0.5rem 0 1rem;
-  font-size:0.92rem;line-height:1.8;color:var(--text);text-align:left;
-  border:1px solid #ffd089;
-}
-
-/* EXP BAR */
-.exp-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
-.exp-fill{height:100%;background:linear-gradient(90deg,#f6d365,#fda085);border-radius:4px;transition:width 0.7s;}
-
-/* EVOLUTION POPUP */
-#evo-popup{
-  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-  background:rgba(0,0,0,0.8);z-index:500;
-}
-.evo-box{
-  background:white;border-radius:24px;padding:2rem 1.5rem;text-align:center;
-  max-width:300px;width:88%;animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
-  border:4px solid var(--accent);
-}
-.evo-title{font-size:1.1rem;font-weight:900;color:var(--purple);margin-bottom:0.8rem;}
-.evo-chars{font-size:3rem;display:flex;align-items:center;justify-content:center;gap:0.8rem;margin:0.5rem 0;}
-.evo-arrow{font-size:1.5rem;color:var(--accent);}
-@keyframes evoPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
-.evo-new{animation:evoPulse 0.7s infinite;}
-.evo-name{font-size:1.2rem;font-weight:900;color:var(--accent);margin:0.5rem 0;}
-.evo-desc{font-size:0.88rem;color:var(--muted);margin-bottom:1rem;}
-.evo-ok-btn{
-  padding:0.7rem 2rem;background:linear-gradient(135deg,#f6d365,#fda085);
-  color:white;border:none;border-radius:12px;font-size:1rem;
-  font-weight:900;font-family:inherit;cursor:pointer;
-}
-
-/* CHAPTER SCREEN */
-#screen-chapter{
-  height:100vh;overflow:hidden;
-  flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;
-  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
-}
-.chapter-scroll{
-  flex:1;overflow-y:auto;padding:1.5rem 1.5rem 0;
-  display:flex;align-items:flex-start;justify-content:center;
-}
-.chapter-card{
-  background:rgba(255,255,255,0.07);border-radius:24px;padding:1.5rem;
-  width:100%;max-width:420px;text-align:center;
-  border:2px solid rgba(255,255,255,0.15);
-  animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
-}
-.chapter-num{font-size:0.82rem;font-weight:700;color:rgba(255,255,255,0.45);letter-spacing:2px;margin-bottom:0.3rem;}
-.chapter-title{font-size:1.4rem;font-weight:900;color:white;margin-bottom:0.8rem;}
-.chapter-scene{font-size:4rem;margin:0.2rem 0;animation:bounce 2s infinite;}
-.chapter-text{
-  font-size:0.95rem;line-height:1.9;color:rgba(255,255,255,0.88);
-  background:rgba(255,255,255,0.07);border-radius:12px;
-  padding:0.8rem 1rem;margin:0.8rem 0 0;text-align:left;
-}
-.chapter-footer{
-  padding:1rem 1.5rem 1.5rem;flex-shrink:0;
-}
-.chapter-continue-btn{
-  width:100%;padding:0.9rem;
-  background:linear-gradient(135deg,#f6d365,#fda085);
-  color:white;border:none;border-radius:12px;font-size:1.1rem;
-  font-weight:900;font-family:inherit;cursor:pointer;
-}
-
-/* DIFF POPUP */
-.diff-popup{
-  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.5);
-  background:rgba(0,0,0,0.85);color:white;padding:1rem 2rem;border-radius:16px;
-  font-size:1.3rem;font-weight:900;z-index:300;opacity:0;
-  transition:all 0.3s;pointer-events:none;text-align:center;
-}
-.diff-popup.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
-
-/* CONFETTI */
-.confetti-piece{
-  position:fixed;width:10px;height:10px;border-radius:2px;
-  animation:confettiFall 2.5s linear forwards;z-index:200;pointer-events:none;
-}
-@keyframes confettiFall{
-  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
-  100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
-}
-
-@media(min-width:500px){
-  .stage-grid{grid-template-columns:repeat(5,1fr);}
-  .num-btn{aspect-ratio:1.5;}
-}
-@media(max-width:360px){
-  .question-text{font-size:2.4rem;}
-  .answer-display{font-size:2.4rem;}
-  .num-btn{font-size:1.5rem;border-radius:10px;}
-}
 </style>
 </head>
 <body>
-
-<!-- ===== LOGIN ===== -->
 <div class="screen active" id="screen-login">
-  <div class="login-box">
+  <div class="cover">
     <div class="mascot">🐼</div>
     <h1>まなび塾</h1>
-    <p>算数をいっしょにがんばろう！</p>
-    <input class="name-input" id="name-input" type="text" placeholder="なまえをいれてね" maxlength="10" autocomplete="off">
-    <button class="start-btn" onclick="startGame()">🚀 はじめる！</button>
+    <div id="players-area" style="display:none">
+      <div class="field-label">だれが やる？</div>
+      <div class="players" id="players"></div>
+      <button class="sub-btn" onclick="showNewPlayer()">あたらしい なまえで はじめる</button>
+    </div>
+    <div id="new-player">
+      <label for="name-input">なまえ</label>
+      <input class="name-input" id="name-input" type="text" maxlength="10" autocomplete="off">
+      <div class="field-label">なんねんせい？</div>
+      <div class="grade-pick" id="grade-pick"></div>
+      <button class="main-btn" onclick="startGame()">はじめる</button>
+    </div>
   </div>
 </div>
 
-<!-- ===== REVIEW TEST ===== -->
-<div class="screen" id="screen-review">
-  <div class="review-header">
-    <h2>📝 きょうのふくしゅうテスト</h2>
-    <p>まえにならったところから10もん！</p>
-  </div>
-  <div class="review-progress">
-    <div class="rev-prog-bar"><div class="rev-prog-fill" id="rev-prog-fill" style="width:0%"></div></div>
-    <div class="rev-q-num" id="rev-q-num">1 / 10</div>
-  </div>
-  <div class="problem-area" id="review-problem-area">
-    <div class="question-box" id="rev-question-box">
-      <div class="question-hint" id="rev-q-hint"></div>
-      <div class="question-text" id="rev-q-text"></div>
-      <div style="margin-top:0.8rem">
-        <div class="answer-display empty" id="rev-ans-display">　</div>
-      </div>
-      <div class="feedback-msg" id="rev-feedback-msg"></div>
+<div class="screen" id="screen-map"><div class="wrap">
+  <div class="home-head">
+    <div class="avatar" id="header-avatar">🥚</div>
+    <div class="who">
+      <div class="name" id="header-name"></div>
+      <div class="lv"><span id="exp-avatar-name"></span>　<span id="day-streak-badge"></span></div>
+      <div class="exp-bar"><div class="exp-fill" id="exp-fill"></div></div>
     </div>
-    <div class="numpad-area">
-      <div class="numpad">
-        <button class="num-btn" onclick="revNumPress('1')">1</button>
-        <button class="num-btn" onclick="revNumPress('2')">2</button>
-        <button class="num-btn" onclick="revNumPress('3')">3</button>
-        <button class="num-btn" onclick="revNumPress('4')">4</button>
-        <button class="num-btn" onclick="revNumPress('5')">5</button>
-        <button class="num-btn" onclick="revNumPress('6')">6</button>
-        <button class="num-btn" onclick="revNumPress('7')">7</button>
-        <button class="num-btn" onclick="revNumPress('8')">8</button>
-        <button class="num-btn" onclick="revNumPress('9')">9</button>
-        <button class="num-btn del-btn" onclick="revNumDel()">⌫</button>
-        <button class="num-btn" onclick="revNumPress('0')">0</button>
-        <button class="num-btn ok-btn" id="rev-ok-btn" onclick="revSubmit()">✓</button>
-      </div>
-    </div>
+    <button class="mute-btn" id="mute-btn" onclick="AudioEngine.toggle()" aria-label="おと">🔊</button>
+    <button class="end-sess-btn" onclick="endSession()">おわる</button>
   </div>
-  <!-- Review result (shown after 10 problems) -->
-  <div class="problem-area" id="review-result-area" style="display:none;">
-    <div class="review-result" id="review-result-box"></div>
-  </div>
-</div>
+  <div id="home-body"></div>
+  <div class="home-foot"><button class="parent-btn" onclick="showParentReport()">おうちの方へ（レポート・設定）</button></div>
+</div></div>
 
-<!-- ===== MAP ===== -->
-<div class="screen" id="screen-map">
-  <div class="sess-header">
-    <div class="sess-player">
-      <div class="avatar" id="header-avatar" style="font-size:1.8rem">🥚</div>
-      <div style="min-width:0">
-        <div style="display:flex;align-items:center;gap:0.35rem">
-          <div class="name" id="header-name">—</div>
-          <div style="font-size:0.68rem;color:var(--accent);font-weight:700;white-space:nowrap" id="exp-avatar-name">タマゴ</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.35rem;margin-top:2px">
-          <div class="exp-bar" style="width:80px"><div class="exp-fill" id="exp-fill" style="width:0%"></div></div>
-          <span style="font-size:0.6rem;color:var(--muted);white-space:nowrap" id="exp-value">0</span>
-        </div>
-      </div>
-    </div>
-    <div class="day-streak-badge" id="day-streak-badge" style="display:none">🔥 <span id="day-streak-num">1</span>日</div>
-    <div class="sess-timer" id="map-timer">30:00</div>
-    <button class="mute-btn" id="mute-btn" onclick="AudioEngine.toggle()">🔊</button>
-    <button class="end-sess-btn" onclick="endSession()">終了</button>
-  </div>
-  <!-- Overall progress -->
-  <div class="overall-progress" id="overall-progress"></div>
-  <div class="map-title" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-    <span>🗺 ステージをえらぼう</span>
-    <button class="parent-btn" onclick="showParentReport()">👨‍👩‍👧 おうちのひとへ</button>
-  </div>
-  <div id="grade-sections"></div>
-</div>
-
-<!-- ===== PARENT REPORT ===== -->
 <div class="screen" id="screen-parent">
   <div class="parent-wrap">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem">
-      <button class="back-btn" onclick="renderMap();showScreen('map')">← もどる</button>
-      <div style="font-weight:800;color:#37474f">保護者向けレポート</div>
-      <div style="width:60px"></div>
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.8rem">
+      <button class="back-btn" onclick="goToMap()">もどる</button>
+      <h2 style="font-size:1.1rem">保護者向けレポート</h2>
     </div>
     <div id="parent-content"></div>
   </div>
 </div>
 
-<!-- ===== GAME OVER POPUP ===== -->
-<div class="gameover-popup" id="gameover-popup">
-  <div class="go-box">
-    <div class="go-emoji">💦</div>
-    <div style="font-weight:900;font-size:1.1rem">ライフがなくなっちゃった！</div>
-    <div style="font-size:0.85rem;color:#78909c;margin-top:0.3rem">だいじょうぶ、もういちど チャレンジしよう！</div>
-    <button onclick="retryStage()">🔁 もういちど！</button>
-  </div>
-</div>
-
-<!-- ===== PROBLEM ===== -->
-<div class="screen" id="screen-problem">
+<div class="screen" id="screen-problem"><div class="wrap" id="prob-body">
   <div class="prob-header">
-    <button class="back-btn" onclick="goToMap()">← もどる</button>
-    <div class="stage-title-bar">
-      <h2 id="prob-stage-title">Stage 1</h2>
-      <p id="prob-stage-desc">たし算①</p>
-    </div>
-    <div class="prob-hearts" id="prob-hearts">❤️❤️❤️</div>
+    <button class="back-btn" onclick="goToMap()">もどる</button>
+    <div class="grow"><h2 id="prob-stage-title"></h2><p id="prob-stage-desc"></p></div>
   </div>
-  <div class="progress-section">
-    <div class="prog-row">
-      <span id="prob-count">0 / 20もん</span>
-      <span id="prob-streak">🔥 0れんぞく</span>
-    </div>
-    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="marks" id="marks"></div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+  <div class="question-box" id="question-box">
+    <div class="question-hint" id="q-hint"></div>
+    <div class="question-text" id="q-text"></div>
+    <button class="speak-btn" id="speak-btn" onclick="speakProblem(session.problem)">🔊 よんでもらう</button>
+    <div class="feedback-msg" id="feedback-msg" aria-live="polite"></div>
+    <div class="figure" id="figure"></div>
+    <svg class="maru" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true"><path d="M58 24C18 40 4 78 20 112c18 36 92 46 134 24 44-24 48-82 12-108C132 6 84 8 48 32"/></svg>
   </div>
-  <div class="problem-area">
-    <div class="diff-row">
-      <div class="diff-badge normal" id="diff-badge">⭐ ふつう</div>
-      <div class="speed-badge" id="speed-badge">⏱ —</div>
-    </div>
-    <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
-    <div class="question-box" id="question-box">
-      <div class="story-sentence" id="story-sentence" style="display:none"></div>
-      <div class="question-hint" id="q-hint"></div>
-      <div class="question-text" id="q-text"></div>
-      <div style="margin-top:0.8rem">
-        <div class="answer-display empty" id="ans-display">　</div>
-      </div>
-      <div class="feedback-msg" id="feedback-msg"></div>
-    </div>
-    <div class="numpad-area">
-      <div class="numpad">
-        <button class="num-btn" onclick="numPress('1')">1</button>
-        <button class="num-btn" onclick="numPress('2')">2</button>
-        <button class="num-btn" onclick="numPress('3')">3</button>
-        <button class="num-btn" onclick="numPress('4')">4</button>
-        <button class="num-btn" onclick="numPress('5')">5</button>
-        <button class="num-btn" onclick="numPress('6')">6</button>
-        <button class="num-btn" onclick="numPress('7')">7</button>
-        <button class="num-btn" onclick="numPress('8')">8</button>
-        <button class="num-btn" onclick="numPress('9')">9</button>
-        <button class="num-btn del-btn" onclick="numDel()">⌫</button>
-        <button class="num-btn" onclick="numPress('0')">0</button>
-        <button class="num-btn ok-btn" id="ok-btn" onclick="submitAnswer()">✓</button>
-      </div>
-    </div>
+  <div class="numpad-area">
+    <div class="numpad" id="numpad"></div>
+    <button class="main-btn go-next-btn" id="next-btn" onclick="goNext()">わかった！ つぎへ</button>
   </div>
-</div>
+</div></div>
 
-<!-- ===== GRADE 1 CHAPTER ===== -->
-<div class="screen" id="screen-chapter">
-  <div class="chapter-scroll">
-    <div class="chapter-card">
-      <div class="chapter-num" id="ch-num">第1話 / 全12話</div>
-      <div class="chapter-title" id="ch-title">ふしぎなとびら</div>
-      <div class="chapter-scene" id="ch-scene">🚪</div>
-      <div class="chapter-text" id="ch-text"></div>
-    </div>
-  </div>
-  <div class="chapter-footer">
-    <button class="chapter-continue-btn" onclick="proceedAfterChapter()">▶ つづける</button>
-  </div>
-</div>
+<div class="screen" id="screen-chapter"><div class="sheet">
+  <div class="small" id="ch-num"></div>
+  <h2 id="ch-title"></h2>
+  <div class="big" id="ch-scene"></div>
+  <div class="story-text" id="ch-text"></div>
+  <button class="main-btn" onclick="proceedAfterChapter()">つづける</button>
+</div></div>
 
-<!-- ===== STORY INTRO ===== -->
-<div class="screen" id="screen-story">
-  <div class="story-card">
-    <div class="story-setting" id="story-setting">🌳 りんごのもり</div>
-    <div class="story-char" id="story-char">🦊</div>
-    <div class="story-char-name" id="story-char-name">キツネのコン</div>
-    <div class="story-text" id="story-text">ここにストーリーが入ります。</div>
-    <button class="story-start-btn" onclick="beginStage()">⚔️ さあ、はじめよう！</button>
-  </div>
-</div>
+<div class="screen" id="screen-story"><div class="sheet">
+  <div class="small" id="story-setting"></div>
+  <div class="big" id="story-char"></div>
+  <h2 id="story-char-name"></h2>
+  <div class="story-text" id="story-text"></div>
+  <button class="main-btn" onclick="beginStage()">もんだいを とく</button>
+</div></div>
 
-<!-- ===== STAGE CLEAR ===== -->
-<div class="screen" id="screen-clear">
-  <div class="clear-box">
-    <div class="clear-icon">🏆</div>
-    <h2>クリア！</h2>
-    <p id="clear-msg">ステージをクリアしました！</p>
-    <div class="clear-stars" id="clear-stars">⭐⭐⭐</div>
-    <div class="clear-stats">
-      <div class="cs-item"><div class="cs-num" id="cs-correct">0</div><div class="cs-label">せいかい</div></div>
-      <div class="cs-item"><div class="cs-num" id="cs-acc">0%</div><div class="cs-label">せいかいりつ</div></div>
-      <div class="cs-item"><div class="cs-num" id="cs-streak">0</div><div class="cs-label">さいこうれんぞく</div></div>
-      <div class="cs-item"><div class="cs-num" id="cs-stars">+0</div><div class="cs-label">ほしのかず</div></div>
-    </div>
-    <button class="next-btn" id="next-stage-btn" onclick="goToNextStage()">つぎのステージへ →</button>
-    <button class="map-btn" onclick="goToMap()">🗺 ちずにもどる</button>
-  </div>
-</div>
+<div class="screen" id="screen-clear"><div class="sheet">
+  <div id="clear-hana"></div>
+  <h2 id="clear-msg"></h2>
+  <div class="clear-stars" id="clear-stars"></div>
+  <div class="clear-stats" id="clear-stats"></div>
+  <div class="story-outro" id="story-outro-box"></div>
+  <button class="main-btn" id="next-stage-btn" onclick="goToNextStage()"></button>
+  <button class="sub-btn" onclick="goToMap()">ノートに もどる</button>
+</div></div>
 
-<!-- ===== SESSION SUMMARY ===== -->
 <div class="screen" id="screen-summary">
-  <div class="summary-hero">
-    <h2>📊 きょうのまとめ</h2>
-    <p id="summary-date">2026年5月16日</p>
-  </div>
+  <div class="summary-hero"><h2>きょうの まとめ</h2><p id="summary-date"></p></div>
   <div class="summary-body">
-
-    <div class="summary-card">
-      <h3>📝 ふくしゅうテスト</h3>
+    <div class="summary-card"><h3>きょうの がくしゅう</h3>
       <div class="stats-grid">
-        <div class="stat-cell"><div class="num" id="sum-rev-score">—</div><div class="lbl">てんすう</div></div>
-        <div class="stat-cell"><div class="num" id="sum-rev-pct">—</div><div class="lbl">せいかいりつ</div></div>
-        <div class="stat-cell"><div class="num" id="sum-rev-time">—</div><div class="lbl">へいきん</div></div>
+        <div class="stat-cell"><div class="num" id="sum-correct"></div><div class="lbl">1かいで せいかい</div></div>
+        <div class="stat-cell"><div class="num" id="sum-acc"></div><div class="lbl">せいかいりつ</div></div>
+        <div class="stat-cell"><div class="num" id="sum-streak"></div><div class="lbl">れんぞく</div></div>
       </div>
+      <p style="margin-top:0.8rem;font-size:0.9rem" id="sum-course"></p>
     </div>
-
-    <div class="summary-card">
-      <h3>✏️ きょうのがくしゅう</h3>
-      <div class="stats-grid">
-        <div class="stat-cell"><div class="num" id="sum-correct">0</div><div class="lbl">せいかい</div></div>
-        <div class="stat-cell"><div class="num" id="sum-acc">0%</div><div class="lbl">せいかいりつ</div></div>
-        <div class="stat-cell"><div class="num" id="sum-streak">0</div><div class="lbl">さいこうれんぞく</div></div>
-      </div>
-      <div style="margin-top:0.8rem;font-size:0.85rem;color:var(--muted)">
-        ステージ: <strong id="sum-stage">—</strong> ／ むずかしさ: <strong id="sum-diff">—</strong>
-      </div>
+    <div class="summary-card"><h3>けいさんステージ</h3>
+      <div class="ops-bar"><div class="ops-fill" id="sum-ops-fill"></div></div>
+      <div class="ops-detail"><span id="sum-ops-text"></span><span id="sum-ops-pct"></span></div>
     </div>
-
-    <div class="summary-card">
-      <h3>🗺 ぜんたいのしんちょく</h3>
-      <div class="overall-prog-summary">
-        <div class="ops-bar"><div class="ops-fill" id="sum-ops-fill" style="width:0%"></div></div>
-        <div class="ops-detail">
-          <span id="sum-ops-text">0 / 15 ステージ</span>
-          <span id="sum-ops-pct" style="font-weight:700;color:var(--purple)">0%</span>
-        </div>
-        <div style="margin-top:0.6rem;font-size:0.82rem;color:var(--muted)" id="sum-grade-detail"></div>
-      </div>
-    </div>
-
-    <div class="summary-card">
-      <h3>💬 きょうのコメント</h3>
-      <div class="auto-comment" id="sum-comment">—</div>
-    </div>
-
-    <div class="summary-actions">
-      <button class="action-btn btn-print" onclick="printReport()">🖨 ほごしゃむけ ほうこくしょを印刷</button>
-      <button class="action-btn btn-next-sess" onclick="startNextSession()">🚀 もういちどやる</button>
-      <a href="index.html" style="text-decoration:none"><button class="action-btn btn-map">📅 よやくする</button></a>
-    </div>
+    <div class="summary-card"><h3>おうちの方へ</h3><div class="auto-comment" id="sum-comment"></div></div>
+    <button class="main-btn" onclick="resumeSession()">もうすこし やる</button>
+    <button class="sub-btn" onclick="printReport()">保護者向け報告書を印刷</button>
+    <a href="index.html" style="text-decoration:none"><button class="sub-btn">よやくする</button></a>
   </div>
 </div>
 
-<!-- ===== PRINTABLE REPORT ===== -->
-<div class="print-only" id="print-report">
-  <div class="report-page" id="report-content"></div>
-</div>
+<div class="print-only" id="print-report"><div class="report-page" id="report-content"></div></div>
 
-<div class="diff-popup" id="diff-popup"></div>
-
-<!-- EVOLUTION POPUP -->
-<div id="evo-popup">
-  <div class="evo-box">
-    <div class="evo-title">🎊 しんかした！！</div>
-    <div class="evo-chars">
-      <span id="evo-old-emoji">🥚</span>
-      <span class="evo-arrow">→</span>
-      <span class="evo-new" id="evo-new-emoji">🐣</span>
-    </div>
-    <div class="evo-name" id="evo-new-name">ひなパンダ</div>
-    <div class="evo-desc" id="evo-new-desc">EXPがたまった！</div>
-    <button class="evo-ok-btn" onclick="document.getElementById('evo-popup').style.display='none'">やったー！ 🎉</button>
-  </div>
-</div>
+<div id="evo-popup"><div class="sheet">
+  <h2>しんかした！</h2>
+  <div class="evo-chars"><span id="evo-old-emoji"></span> ▶ <span id="evo-new-emoji"></span></div>
+  <h2 id="evo-new-name"></h2>
+  <p class="small" id="evo-new-desc" style="margin-bottom:1rem"></p>
+  <button class="main-btn evo-ok-btn" onclick="document.getElementById('evo-popup').style.display='none'">やったー！</button>
+</div></div>
 
 <script>
 // ============================
-// AUDIO ENGINE (Web Audio API chiptune)
+// MUSIC（オリジナル曲・すべてコードで演奏）
+// 小節は | 区切り。メロディは「音名:拍」、r は休み
 // ============================
-const AudioEngine = (function(){
-  let ctx=null, masterGain=null, currentLoop=null;
-  let muted=false, activeTheme=null;
-
-  // Note frequencies
-  const F={
-    R:0,
-    C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,As3:233.08,
-    C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,
-    Cs4:277.18,Ds4:311.13,Fs4:370,Gs4:415.3,As4:466.16,
-    C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:784,A5:880,B5:987.77,
-    Cs5:554.37,Ds5:622.25,Fs5:740,Gs5:830.61,As5:932.33,
-    C6:1046.5,D6:1174.66,E6:1318.51,G6:1568,A6:1760,
-  };
-
-  // Themes: bpm + tracks [{notes:[[noteName,beats]], type, vol}]
-  const THEMES = {
-    title:{bpm:100,tracks:[
-      {type:'square',vol:0.1,notes:[
-        ['C5',1],['E5',1],['G5',1],['A5',2],['R',0.5],
-        ['G5',1],['E5',1],['C5',1],['A4',2],['R',0.5],
-        ['F4',1],['A4',1],['C5',1],['F5',2],['R',0.5],
-        ['E5',1],['C5',1],['A4',1],['G4',4],
-      ]},
-    ]},
-    map:{bpm:148,tracks:[
-      {type:'square',vol:0.12,notes:[
-        ['G5',0.5],['E5',0.5],['G5',0.5],['A5',1],['R',0.5],
-        ['F5',0.5],['D5',0.5],['F5',0.5],['G5',1],['R',0.5],
-        ['E5',0.5],['C5',0.5],['E5',0.5],['G5',1],['R',0.5],
-        ['A5',0.5],['G5',0.5],['F5',0.5],['E5',2],['R',0.5],
-        ['D5',0.5],['E5',0.5],['F5',0.5],['G5',1],['R',0.5],
-        ['C5',0.5],['D5',0.5],['E5',0.5],['C5',1],['R',0.5],
-        ['A4',0.5],['C5',0.5],['E5',0.5],['A5',1],['R',0.5],
-        ['G5',0.5],['F5',0.5],['E5',0.5],['C5',2],['R',1],
-      ]},
-      {type:'triangle',vol:0.07,notes:[
-        ['C3',2],['G3',2],['F3',2],['G3',2],
-        ['C3',2],['G3',2],['A3',2],['G3',2],
-      ]},
-    ]},
-    battle:{bpm:168,tracks:[
-      {type:'square',vol:0.12,notes:[
-        ['E5',0.25],['R',0.25],['E5',0.5],['R',0.25],['E5',0.25],['R',0.25],['C5',0.25],['E5',0.5],
-        ['G5',1],['R',0.5],['G4',1],['R',0.5],
-        ['C5',0.5],['R',0.5],['G4',0.5],['R',0.5],
-        ['E4',0.5],['R',0.25],['A4',0.5],['B4',0.5],
-        ['As4',0.25],['A4',0.5],['Gs4',0.25],
-        ['Fs4',0.25],['G4',0.25],['R',0.25],['Ds4',0.25],['E4',0.5],
-        ['R',0.25],['As3',0.25],['B3',0.5],['C4',0.5],
-        ['C5',0.5],['R',0.25],['B4',0.25],['R',1],
-      ]},
-    ]},
-    story:{bpm:88,tracks:[
-      {type:'square',vol:0.09,notes:[
-        ['A4',1.5],['R',0.5],['C5',1.5],['R',0.5],
-        ['E5',1.5],['R',0.5],['A5',2],
-        ['G5',1],['E5',1],['C5',1],['A4',1],
-        ['F4',1.5],['R',0.5],['A4',1.5],['R',0.5],
-        ['C5',1.5],['R',0.5],['F5',2],
-        ['E5',1.5],['C5',1.5],['A4',3],
-      ]},
-    ]},
-  };
-
-  function getCtx(){
-    if(!ctx){
-      ctx=new(window.AudioContext||window.webkitAudioContext)();
-      masterGain=ctx.createGain();
-      masterGain.gain.value=0.35;
-      masterGain.connect(ctx.destination);
-    }
-    if(ctx.state==='suspended') ctx.resume();
-    return ctx;
-  }
-
-  function playNote(freq,start,dur,type,vol){
-    if(!freq||freq===0) return;
-    const c=getCtx();
-    const osc=c.createOscillator();
-    const g=c.createGain();
-    osc.type=type||'square';
-    osc.frequency.value=freq;
-    g.gain.setValueAtTime(vol||0.1,start);
-    g.gain.exponentialRampToValueAtTime(0.0001,start+Math.max(0.01,dur*0.88));
-    osc.connect(g); g.connect(masterGain);
-    osc.start(start); osc.stop(start+dur);
-  }
-
-  function scheduleTheme(name,startTime){
-    const t=THEMES[name]; if(!t) return 1;
-    const beat=60/t.bpm; let maxEnd=startTime;
-    t.tracks.forEach(track=>{
-      let time=startTime;
-      track.notes.forEach(([note,beats])=>{
-        const dur=beats*beat;
-        playNote(F[note],time,dur,track.type,track.vol);
-        time+=dur;
-      });
-      if(time>maxEnd) maxEnd=time;
+const MUSIC={
+  // ノート（ホーム）: ウクレレ風の伴奏で明るく
+  map:{bpm:112,beats:4,level:0.9,style:'walk',
+    chords:'C|Am|F|G|C|Am|Dm,G|C| F|G|Em|Am|Dm|G|C|G| C|Am|F|G|C|Am|Dm,G|C',
+    lead:'whistle',
+    melody:`E5:.5 G5:.5 C6:1 B5:.5 G5:.5 E5:1|A5:1.5 G5:.5 E5:2|F5:.5 A5:.5 C6:1 A5:.5 F5:.5 A5:1|G5:2 D5:1 r:1
+      |E5:.5 G5:.5 C6:1 D6:.5 C6:.5 B5:1|C6:1.5 B5:.5 A5:2|F5:.5 A5:.5 D6:1 B5:.5 A5:.5 G5:1|C6:2 r:2
+      |A5:1 A5:.5 G5:.5 F5:1 A5:1|B5:1.5 A5:.5 G5:2|G5:1 E5:.5 G5:.5 B5:2|C6:1.5 B5:.5 A5:2
+      |F5:.5 E5:.5 F5:.5 A5:.5 D6:2|B5:.5 A5:.5 G5:.5 A5:.5 B5:2|E5:.5 G5:.5 C6:1 E6:2|D6:1.5 C6:.5 B5:2
+      |E5:.5 G5:.5 C6:1 B5:.5 G5:.5 E5:1|A5:1.5 G5:.5 E5:2|F5:.5 A5:.5 C6:1 A5:.5 F5:.5 A5:1|G5:2 D5:1 r:1
+      |E5:.5 G5:.5 C6:1 D6:.5 C6:.5 B5:1|C6:1.5 B5:.5 A5:2|F5:.5 A5:.5 D6:1 B5:.5 A5:.5 G5:1|C6:2 r:2`},
+  // 問題中: 考えるじゃまを しないように、ゆっくり・音少なめ
+  battle:{bpm:76,beats:4,level:0.78,style:'think',
+    chords:'Cmaj7|Am7|Fmaj7|G6|Cmaj7|Em7|Fmaj7|G6| Am7|Em7|Fmaj7|Cmaj7|Dm7|Em7|Fmaj7|G6',
+    lead:'bell',
+    melody:`G5:2 E5:2|r:4|A5:2 C6:2|r:4|E5:2 G5:2|r:1 B5:1 G5:2|A5:3 r:1|D5:2 r:2
+      |C6:2 A5:2|r:4|A5:1 G5:1 E5:2|r:4|F5:2 A5:2|G5:2 r:2|E5:1 F5:1 A5:2|G5:2 r:2`},
+  // おはなし: オルゴールのワルツ
+  story:{bpm:100,beats:3,level:0.85,style:'waltz',
+    chords:'F|Dm|Bb|C|F|Dm|Gm|C|Bb|C|Am|Dm|Gm|C|F|F',
+    lead:'bell',
+    melody:`C5:1 F5:1 A5:1|A5:2 G5:.5 F5:.5|D5:1 F5:1 Bb5:1|G5:3|C5:1 F5:1 A5:1|D6:2 C6:1|Bb5:1 A5:1 G5:1|G5:2 r:1
+      |D6:1.5 C6:.5 Bb5:1|C6:1.5 Bb5:.5 G5:1|A5:1 C6:1 A5:1|F5:2 A5:1|Bb5:1 A5:1 G5:1|E5:1 G5:1 Bb5:1|A5:3|F5:2 r:1`},
+};
+const PITCH={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const CHORD={'':[0,4,7],m:[0,3,7],maj7:[0,4,7,11],m7:[0,3,7,10],6:[0,4,7,9]};
+function noteMidi(s){const m=/^([A-G])(b|#)?(\d)$/.exec(s);return 12*(+m[3]+1)+PITCH[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0);}
+function chordNotes(s){
+  const m=/^([A-G])(b|#)?(.*)$/.exec(s.trim()),pc=(PITCH[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)+12)%12;
+  // ひびきが とばないよう、和音は G3〜F#4 に そろえる
+  return {bass:36+pc+(pc<4?12:0),fifth:36+(pc+7)%12+((pc+7)%12<4?12:0),tones:CHORD[m[3]].map(i=>55+((pc+i-7)%12+12)%12).sort((a,b)=>a-b)};
+}
+// 曲 → [拍, 楽器, 高さ(MIDI), 長さ(拍), つよさ]
+function musicEvents(name){
+  const s=MUSIC[name],B=s.beats,ev=[];
+  const bars=s.chords.split('|');
+  s.melody.split('|').forEach((bar,i)=>{
+    let t=i*B;
+    bar.trim().split(/\s+/).forEach(x=>{const [n,d]=x.split(':');if(n!=='r') ev.push([t,s.lead,noteMidi(n),+d,0.5]);t+=+d;});
+  });
+  bars.forEach((bar,i)=>{
+    const cs=bar.split(','),span=B/cs.length;
+    cs.forEach((c,j)=>{
+      const h=chordNotes(c),t=i*B+j*span,n=h.tones;
+      if(s.style==='walk'){
+        ev.push([t,'bass',h.bass,.9,.6]);
+        if(span===4) ev.push([t+2,'bass',h.fifth,.9,.5]);
+        for(let q=0;q<span;q++) n.forEach((m,k)=>ev.push([t+q+.5+k*.02,'pluck',m+12,.4,q%2?.2:.27]));
+        // 2回目のA: 高い音で あいづち
+        if(i>=16&&i%2) [2,2.5,3].forEach((q,k)=>{if(q<span) ev.push([t+q,'bell',n[k%n.length]+24,.5,.16]);});
+      }else if(s.style==='think'){
+        ev.push([t,'pad',0,span,.3,n]);
+        ev.push([t,'bass',h.bass,2.5,.36]);
+        [0,2,1,3,2,1].forEach((k,q)=>ev.push([t+q*.5+(q>2?.5:0),'marimba',n[k%n.length]+12,.6,q%3?.17:.25]));
+      }else{
+        ev.push([t,'pad',0,span,.34,n]);
+        ev.push([t,'bass',h.bass,1.6,.45]);
+        [1,2].forEach(q=>n.forEach((m,k)=>ev.push([t+q+k*.03,'pluck',m+12,.7,.17])));
+      }
     });
-    return maxEnd-startTime;
-  }
+    const t=i*B;
+    if(s.style==='walk'){
+      ev.push([t,'kick',0,.2,.42],[t+2,'kick',0,.2,.36],[t+1,'wood',0,.1,.16],[t+3,'wood',0,.1,.19]);
+      for(let q=0;q<8;q++) ev.push([t+q*.5,'shaker',0,.1,q%2?.085:.045]);
+    }else if(s.style==='think') ev.push([t+1,'shaker',0,.1,.03],[t+3,'shaker',0,.1,.04]);
+  });
+  return {events:ev.sort((a,b)=>a[0]-b[0]),beats:bars.length*B,spb:60/s.bpm,level:s.level};
+}
 
+// 楽器。c は AudioContext
+function createSynth(c){
+  const master=c.createDynamicsCompressor();
+  master.threshold.value=-14;master.ratio.value=4;
+  const vol=c.createGain();vol.gain.value=0.68;master.connect(vol);vol.connect(c.destination);
+  // へやの ひびき
+  const len=Math.floor(c.sampleRate*1.4),ir=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp+=0.35*((Math.random()*2-1)-lp);d[i]=lp*Math.pow(1-i/len,3);}}
+  const reverb=c.createConvolver();reverb.buffer=ir;const wet=c.createGain();wet.gain.value=0.55;reverb.connect(wet);wet.connect(master);
+  const nb=c.createBuffer(1,c.sampleRate>>1,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function bus(level){const g=c.createGain();g.gain.value=level;g.connect(master);const s=c.createGain();s.gain.value=0.35;g.connect(s);s.connect(reverb);return g;}
+  function osc(out,type,f,t,dur,peak,att,dec,cut){
+    const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec);
+    let n=o;if(cut){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=cut;o.connect(l);n=l;}
+    n.connect(g);g.connect(out);o.start(t);o.stop(t+att+dec+0.02);return o;
+  }
+  function noise(out,t,dec,peak,type,f){
+    const b=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();b.buffer=nb;l.type=type;l.frequency.value=f;
+    g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dec);
+    b.connect(l);l.connect(g);g.connect(out);b.start(t,Math.random()*0.2,dec+0.02);
+  }
+  const INST={
+    bell(o,m,t,d,v){const f=hz(m);osc(o,'sine',f,t,d,v*.55,.003,1.5);osc(o,'sine',f*3,t,d,v*.13,.002,.5);osc(o,'sine',f*5.4,t,d,v*.05,.001,.16);},
+    marimba(o,m,t,d,v){const f=hz(m);osc(o,'sine',f,t,d,v*.75,.003,.45);osc(o,'sine',f*4,t,d,v*.16,.001,.09);},
+    pluck(o,m,t,d,v){const f=hz(m);osc(o,'triangle',f,t,d,v*.55,.003,.28);osc(o,'sawtooth',f,t,d,v*.12,.002,.12,2200);},
+    bass(o,m,t,d,v){const f=hz(m);osc(o,'triangle',f,t,d,v*.7,.008,d*.8+.15,700);osc(o,'sine',f,t,d,v*.35,.008,d*.8+.15);},
+    whistle(o,m,t,d,v){ // 口笛・リコーダー風。のばす音だけ ゆれる
+      const f=hz(m),s=c.createOscillator(),s2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),end=t+d*.92;
+      s.type='sine';s2.type='triangle';s.frequency.value=f;s2.frequency.value=f*2;g2.gain.value=.13;
+      if(d>.4){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+Math.min(d,.5));l.connect(lg);lg.connect(s.frequency);l.start(t);l.stop(end+.1);}
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v*.42,t+.03);g.gain.setValueAtTime(v*.42,Math.max(t+.031,end-.06));g.gain.linearRampToValueAtTime(0.0001,end+.05);
+      s.connect(g);s2.connect(g2);g2.connect(g);g.connect(o);s.start(t);s2.start(t);s.stop(end+.1);s2.stop(end+.1);
+      noise(o,t,.05,v*.04,'bandpass',3000);
+    },
+    pad(o,m,t,d,v,tones){tones.forEach(n=>[-5,5].forEach(ct=>{
+      const s=c.createOscillator(),l=c.createBiquadFilter(),g=c.createGain();s.type='triangle';s.frequency.value=hz(n);s.detune.value=ct;l.type='lowpass';l.frequency.value=900;
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v*.13,t+d*.35);g.gain.linearRampToValueAtTime(0.0001,t+d*1.15);
+      s.connect(l);l.connect(g);g.connect(o);s.start(t);s.stop(t+d*1.2);}));},
+    kick(o,m,t,d,v){const s=osc(o,'sine',120,t,d,v,.002,.16);s.frequency.exponentialRampToValueAtTime(48,t+.1);},
+    wood(o,m,t,d,v){osc(o,'sine',1050,t,d,v,.001,.05);osc(o,'triangle',1580,t,d,v*.4,.001,.03);},
+    shaker(o,m,t,d,v){noise(o,t,.05,v,'highpass',6500);},
+  };
+  return {bus,play(out,e,t,spb){INST[e[1]](out,e[2],t,e[3]*spb,e[4],e[5]);}};
+}
+// 効果音: [秒, 楽器, 高さ, 長さ, つよさ]
+const SFX={
+  correct:[[0,'bell',79,.2,.6],[0,'marimba',79,.2,.5],[.13,'bell',84,.5,.7],[.13,'marimba',84,.4,.5]],
+  wrong:[[0,'marimba',62,.2,.55],[.16,'marimba',59,.3,.5]],
+  chapter:[[0,'bell',72,.3,.45],[.12,'bell',77,.3,.45],[.24,'bell',81,.5,.5],[.36,'bell',84,.8,.5]],
+  evolve:[60,64,67,72,76,79,84,88].flatMap((m,i)=>[[i*.09,'marimba',m,.2,.5],[i*.09,'bell',m+12,.3,.25]]).concat([[.8,'bell',84,1,.5],[.8,'bell',88,1,.45],[.8,'bell',91,1,.45]]),
+  clear:[[0,'whistle',72,.14,.6],[.15,'whistle',76,.14,.6],[.3,'whistle',79,.14,.6],[.45,'whistle',84,.42,.7],[.9,'whistle',81,.2,.6],[1.12,'whistle',84,1.1,.7],
+    ...[[.45,[60,64,67]],[.9,[65,69,72]],[1.12,[60,64,67,72]]].flatMap(([t,c])=>c.map(m=>[t,'pluck',m+12,.5,.5])),
+    [0,'kick',0,.2,.4],[.45,'kick',0,.2,.5],[1.12,'kick',0,.2,.5],[.45,'bass',48,.4,.6],[.9,'bass',41,.2,.6],[1.12,'bass',48,1,.6],
+    ...[0,1,2,3].map(i=>[1.2+i*.09,'bell',[84,88,91,96][i],.6,.35])],
+};
+
+const AudioEngine=(function(){
+  const LEVELS=[0,.5,1],KEY='juku_sound';
+  let ctx=null,synth=null,sfxBus=null,musicOut=null,cur=null,wanted=null,ducked=false;
+  let muted=false,bgm=2;
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){muted=!!s.muted;if(LEVELS[s.bgm]!==undefined) bgm=s.bgm;}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({muted,bgm}));}catch(e){}}
+  function wake(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return false;
+    if(!ctx){ctx=new AC();synth=createSynth(ctx);sfxBus=synth.bus(.9);}
+    if(ctx.state!=='running'&&!document.hidden) ctx.resume().catch(()=>{});
+    return true;
+  }
+  function level(){return LEVELS[bgm]*(ducked?.25:1);}
+  function stopCurrent(fade){
+    if(!cur) return;
+    const c=cur;cur=null;clearInterval(c.timer);
+    const g=c.out.gain,t=ctx.currentTime;
+    g.cancelScheduledValues(t);g.setTargetAtTime(0,t,fade/3);
+    setTimeout(()=>c.out.disconnect(),fade*1000+400); // 予約ずみの音も ここで切れる
+  }
   function startTheme(name){
-    if(name===activeTheme&&currentLoop) return;
-    stopLoop();
-    activeTheme=name;
-    if(muted||!THEMES[name]) return;
-    const c=getCtx();
-    let next=c.currentTime+0.05;
-    function loop(){
-      const dur=scheduleTheme(name,next);
-      next+=dur;
-      currentLoop=setTimeout(loop,(dur-0.25)*1000);
-    }
-    loop();
-  }
-
-  function stopLoop(){
-    if(currentLoop){clearTimeout(currentLoop);currentLoop=null;}
-    activeTheme=null;
-  }
-
-  function sfx(type){
-    if(muted) return;
-    const c=getCtx(); const now=c.currentTime+0.01;
-    const fx={
-      correct:()=>{
-        playNote(F.E5,now,0.08,'square',0.15);
-        playNote(F.G5,now+0.08,0.08,'square',0.15);
-        playNote(F.C6,now+0.16,0.18,'square',0.18);
-      },
-      wrong:()=>{
-        playNote(F.G4,now,0.1,'sawtooth',0.12);
-        playNote(F.E4,now+0.12,0.12,'sawtooth',0.1);
-        playNote(F.C4,now+0.26,0.15,'sawtooth',0.08);
-      },
-      clear:()=>{
-        [['C5',0],['E5',0.1],['G5',0.2],['C6',0.3],['E6',0.5],['G6',0.65]]
-          .forEach(([n,t])=>playNote(F[n],now+t,0.15,'square',0.18));
-      },
-      evolve:()=>{
-        ['C4','E4','G4','C5','E5','G5','C6','E6']
-          .forEach((n,i)=>playNote(F[n],now+i*0.09,0.15,'square',0.16));
-      },
-      chapter:()=>{
-        playNote(F.A4,now,0.12,'square',0.1);
-        playNote(F.C5,now+0.12,0.12,'square',0.1);
-        playNote(F.E5,now+0.24,0.2,'square',0.12);
-      },
+    wanted=name;
+    if(cur&&cur.name===name) return;
+    if(muted||!bgm||!MUSIC[name]){stopCurrent(.4);return;}
+    if(!wake()) return;
+    stopCurrent(.5);
+    const m=musicEvents(name),out=synth.bus(0);
+    const me=cur={name,out,base:m.level,timer:null};
+    out.gain.setTargetAtTime(m.level*level(),ctx.currentTime,.25);
+    let start=ctx.currentTime+.15,i=0;
+    const tick=()=>{
+      // 画面が止まっていた ぶんは とばす
+      if(ctx.currentTime-(start+m.events[i][0]*m.spb)>.5) start=ctx.currentTime+.1-m.events[i][0]*m.spb;
+      for(;;){
+        const t=start+m.events[i][0]*m.spb;
+        if(t>ctx.currentTime+.6) break;
+        synth.play(out,m.events[i],Math.max(t,ctx.currentTime),m.spb);
+        if(++i>=m.events.length){i=0;start+=m.beats*m.spb;}
+      }
     };
-    if(fx[type]) fx[type]();
+    me.timer=setInterval(tick,120);tick();
   }
-
+  function stopLoop(){wanted=null;stopCurrent(.4);}
+  function refresh(){if(cur) cur.out.gain.setTargetAtTime(cur.base*level(),ctx.currentTime,.15);}
+  function sfx(type){
+    if(muted||!SFX[type]||!wake()) return;
+    const t=ctx.currentTime+.02;
+    SFX[type].forEach(e=>synth.play(sfxBus,e,t+e[0],1));
+  }
+  function icon(){const b=document.getElementById('mute-btn');if(b){b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'おとを だす':'おとを けす');}}
   function toggle(){
-    muted=!muted;
-    if(muted){
-      stopLoop();
-    } else {
-      const t=activeTheme; activeTheme=null;
-      if(t) startTheme(t);
-    }
-    const btn=document.getElementById('mute-btn');
-    if(btn) btn.textContent=muted?'🔇':'🔊';
+    muted=!muted;save();icon();
+    if(muted) stopCurrent(.2); else if(wanted) startTheme(wanted);
     return muted;
   }
-
-  return{startTheme,stopLoop,sfx,toggle,getMuted:()=>muted};
+  function setBgm(v){bgm=v;save();if(!v) stopCurrent(.2);else if(cur) refresh();else if(wanted) startTheme(wanted);}
+  function duck(on){if(ducked!==on){ducked=on;refresh();}}
+  document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden) ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{});}});
+  document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});});
+  icon();
+  return{startTheme,stopLoop,sfx,toggle,setBgm,duck,getBgm:()=>bgm,getMuted:()=>muted,getPlaying:()=>cur&&cur.name};
 })();
 
 // ============================
 // CURRICULUM
 // ============================
 const STAGES = [
-  {id:1, grade:'小1',gradeEmoji:'🟢',name:'たし算①', desc:'1〜10のたし算',   type:'add', a:[1,5],   b:[1,5],   maxR:10},
-  {id:2, grade:'小1',gradeEmoji:'🟢',name:'ひき算①', desc:'1〜10のひき算',   type:'sub', a:[1,9],   b:[1,9],   minR:0},
-  {id:3, grade:'小1',gradeEmoji:'🟢',name:'たし算②', desc:'〜20のたし算',    type:'add', a:[3,12],  b:[3,12],  maxR:20},
-  {id:4, grade:'小1',gradeEmoji:'🟢',name:'ひき算②', desc:'〜20のひき算',    type:'sub', a:[10,20], b:[1,15],  minR:0},
-  {id:5, grade:'小1',gradeEmoji:'🟢',name:'たし算③', desc:'〜100のたし算',   type:'add', a:[10,50], b:[10,50], maxR:100},
+  {id:1, grade:'小1',gradeEmoji:'🟢',name:'たしざん ①', desc:'10までの たしざん',   type:'add', a:[1,5],   b:[1,5],   maxR:10},
+  {id:2, grade:'小1',gradeEmoji:'🟢',name:'ひきざん ①', desc:'10までの ひきざん',   type:'sub', a:[2,10],  b:[1,9],   minR:0},
+  {id:3, grade:'小1',gradeEmoji:'🟢',name:'たしざん ②', desc:'20までの たしざん',    type:'add', a:[3,12],  b:[3,12],  maxR:20},
+  {id:4, grade:'小1',gradeEmoji:'🟢',name:'ひきざん ②', desc:'20までの ひきざん',    type:'sub', a:[10,20], b:[1,15],  minR:0},
+  {id:5, grade:'小1',gradeEmoji:'🟢',name:'たしざん ③', desc:'100までの たしざん',   type:'add', a:[10,50], b:[10,50], maxR:100},
   {id:6, grade:'小2',gradeEmoji:'🔵',name:'ひき算③', desc:'〜100のひき算',   type:'sub', a:[20,100],b:[10,80], minR:0},
   {id:7, grade:'小2',gradeEmoji:'🔵',name:'たし算④', desc:'〜1000のたし算',  type:'add', a:[100,500],b:[100,500],maxR:1000},
   {id:8, grade:'小2',gradeEmoji:'🔵',name:'かけ算①', desc:'2〜5のだん',      type:'mul', tables:[2,3,4,5]},
@@ -1228,15 +837,15 @@ const DIFF_LABELS = [
   {cls:'normal',text:'⭐ ふつう'},
   {cls:'hard',  text:'🔥 むずかしい'},
 ];
-const REQUIRED_CORRECT = 20;
-const MAX_LIVES = 3;
+const REQUIRED_CORRECT = 10;
+const PUZZLE_CORRECT = 5;
 const SPEED_WINDOW = 4;
 const SESSION_MINUTES = 30;
 
 // ============================
 // STATE
 // ============================
-let state = {playerName:'',stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[]};
+let state = {playerName:'',stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[],weak:[],partial:{},stamps:{},grade:'',timerOff:true};
 let session = {};   // current stage session
 let sessMgr = {};   // 30-min session manager
 let timerInterval = null;
@@ -1261,8 +870,12 @@ function loadState(name){
     if(!state.lastPlayDate) state.lastPlayDate='';
     if(!state.daily) state.daily={};
     if(!state.log) state.log=[];
+    if(!state.weak) state.weak=[];
+    if(!state.partial) state.partial={};
+    if(!state.stamps) state.stamps={};
+    if(state.timerOff===undefined) state.timerOff=true;
   }
-  else{state={playerName:name,stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[]};}
+  else{state={playerName:name,stars:0,cleared:[],stageProgress:{},sessionCount:0,exp:0,g1chapter:0,storyShown:[],streakDays:0,lastPlayDate:'',daily:{},log:[],weak:[],partial:{},stamps:{},grade:'',timerOff:true};}
 }
 
 // ============================
@@ -1284,19 +897,12 @@ function touchDailyStreak(){
   earnExp(bonus);
   updateStreakBadge();
 }
-function updateStreakBadge(){
-  const badge=document.getElementById('day-streak-badge');
-  const num=document.getElementById('day-streak-num');
-  if(!badge||!num) return;
-  if((state.streakDays||0)>=1){badge.style.display='inline-flex';num.textContent=state.streakDays;}
-  else badge.style.display='none';
-}
 
 // ============================
 // ATTEMPT LOG (for parent report)
 // ============================
 function logAttempt(stage,problem,userAnsStr,ok,ms){
-  const qStr=problem.display.map(t=>t==='?'?'':t).join(' ').replace(/\s+=\s*$/,' =').trim();
+  const qStr=problem.fmt==='puzzle'?PUZZLE_KINDS[problem.kind].name:problem.display.map(t=>t==='?'?'':t).join(' ').replace(/\s+=\s*$/,' =').trim();
   state.log.push({t:Date.now(),sid:stage.id,type:stage.type,fmt:problem.fmt||'std',q:qStr,ua:userAnsStr,ca:String(problem.answer),ok:ok?1:0,ms});
   if(state.log.length>400) state.log=state.log.slice(-400);
   const ymd=todayYmd();
@@ -1310,7 +916,11 @@ function logAttempt(stage,problem,userAnsStr,ok,ms){
   saveState();
 }
 function isCleared(id){return state.cleared.includes(id);}
-function isAvailable(id){return id===1||isCleared(id-1);}
+// 各学年の最初のステージは いつでも えらべる
+function isAvailable(id){
+  const i=STAGES.findIndex(s=>s.id===id);
+  return i===0||isCleared(id)||STAGES[i].grade!==STAGES[i-1].grade||isCleared(STAGES[i-1].id);
+}
 
 // ============================
 // EXP & AVATAR
@@ -1340,15 +950,11 @@ function updateExpBar(){
   if(avatarEl) avatarEl.textContent=form.emoji;
   const nameEl=document.getElementById('exp-avatar-name');
   if(nameEl) nameEl.textContent=form.name;
-  const valEl=document.getElementById('exp-value');
-  if(valEl) valEl.textContent=exp+' EXP';
   const fillEl=document.getElementById('exp-fill');
   if(fillEl){
     const pct=next?Math.min(100,((exp-form.minExp)/(next.minExp-form.minExp))*100):100;
     fillEl.style.width=pct+'%';
   }
-  const mascot=document.querySelector('.mascot');
-  if(mascot) mascot.textContent=form.emoji;
 }
 
 function showEvoPopup(oldIdx,newIdx){
@@ -1367,22 +973,7 @@ function showEvoPopup(oldIdx,newIdx){
 // ============================
 // GRADE 1 CHAPTER
 // ============================
-function showGrade1Chapter(ch){
-  const data=GRADE1_STORY[ch-1];
-  if(!data){proceedAfterChapter();return;}
-  document.getElementById('ch-num').textContent=`第${ch}話 ／ 全12話`;
-  document.getElementById('ch-title').textContent=data.title;
-  document.getElementById('ch-scene').textContent=data.scene;
-  document.getElementById('ch-text').innerHTML=data.text.replace(/\n/g,'<br>');
-  showScreen('chapter');
-  AudioEngine.sfx('chapter');
-}
 
-function proceedAfterChapter(){
-  const cleared=STAGES.filter(s=>isCleared(s.id));
-  if(cleared.length>0) startReviewTest();
-  else{startSessionTimer();renderMap();showScreen('map');}
-}
 
 // ============================
 // SCREEN NAV
@@ -1391,262 +982,100 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+id).classList.add('active');
   window.scrollTo(0,0);
-  const themeMap={login:'title',map:'map',problem:'battle',story:'story',chapter:'story',review:'map',summary:'map'};
+  const themeMap={map:'map',problem:'battle',story:'story',chapter:'story',summary:'map',parent:'map'};
   if(themeMap[id]) AudioEngine.startTheme(themeMap[id]);
   else if(id==='clear') AudioEngine.stopLoop();
 }
 
 // ============================
-// SESSION TIMER
+// QUESTION RENDER / READ ALOUD / PICTURE HINT
 // ============================
-function startSessionTimer(){
-  clearInterval(sessTimerInterval);
-  sessMgr.startTime = Date.now();
-  sessMgr.totalMs = SESSION_MINUTES * 60 * 1000;
-  updateTimerDisplay();
-  sessTimerInterval = setInterval(()=>{
-    updateTimerDisplay();
-    const elapsed = Date.now() - sessMgr.startTime;
-    if(elapsed >= sessMgr.totalMs){
-      clearInterval(sessTimerInterval);
-      endSession();
-    }
-  }, 1000);
+function speechText(prob){
+  if(prob.fmt==='puzzle') return puzzleSpeech(prob);
+  if(prob.fmt==='word'&&prob.storyText) return prob.storyText.replace(/ /g,'').replace(/\n/g,'、');
+  const w={'+':'たす','−':'ひく','×':'かける','÷':'わる','=':'は','?':'','□':'なに'};
+  return prob.display.map(t=>t in w?w[t]:t).join(' ')+'？';
+}
+const canSpeak=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+function stopSpeak(){if(canSpeak){speechSynthesis.cancel();AudioEngine.duck(false);}}
+function speakProblem(prob){
+  if(!canSpeak||!prob) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(speechText(prob));
+  u.lang='ja-JP';u.rate=0.9;
+  // よみあげの あいだは 音楽を小さく
+  u.onstart=()=>AudioEngine.duck(true);u.onend=u.onerror=()=>AudioEngine.duck(false);
+  speechSynthesis.speak(u);
 }
 
-function updateTimerDisplay(){
-  const elapsed = Date.now() - sessMgr.startTime;
-  const remaining = Math.max(0, sessMgr.totalMs - elapsed);
-  const mins = Math.floor(remaining / 60000);
-  const secs = Math.floor((remaining % 60000) / 1000);
-  const str = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-  ['map-timer'].forEach(id=>{
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.textContent = str;
-    el.className = 'sess-timer' + (remaining<=300000?' danger': remaining<=600000?' warn':'');
-  });
+function dotRow(classes,cols){
+  return `<div class="dots${classes.length>40?' many':''}" style="grid-template-columns:repeat(${cols},auto)">${classes.map(c=>`<i class="${c}"></i>`).join('')}</div>`;
 }
-
-function endSession(){
-  clearInterval(sessTimerInterval);
-  stopTimer();
-  showSummary();
+function rep(n,c){return Array(Math.max(0,n)).fill(c);}
+// 10こずつの わく（20まで）
+function tenFrames(classes){
+  let h='';
+  for(let i=0;i<classes.length;i+=10){
+    const part=classes.slice(i,i+10);
+    h+=dotRow([...part,...rep(10-part.length,'none')],5);
+  }
+  return `<div class="frames">${h}</div>`;
+}
+// くらいを そろえた ひっ算
+function columnFigure(a,op,b){
+  const len=Math.max(String(a).length,String(b).length);
+  const names=['いち','じゅう','ひゃく','せん'];
+  const cells=s=>String(s).padStart(len,' ').split('').map(c=>`<td>${c===' '?'':c}</td>`).join('');
+  let head='';for(let i=len-1;i>=0;i--) head+=`<th>${names[i]}</th>`;
+  return `<table class="hissan"><tr><th></th>${head}</tr><tr><td></td>${cells(a)}</tr><tr class="last"><td>${op}</td>${cells(b)}</tr></table>`;
+}
+// まちがえたときの「え」と「かんがえかた」。答えの数字は書かない
+function hintFigure(prob){
+  const op=prob.display[1],{a,b}=prob;
+  if(prob.fmt==='three'){
+    const x=prob.display[0],y=prob.display[2],z=prob.display[4];
+    return {fig:'',text:`まず ${x} ${op} ${y} を けいさん。\nでた かずに ${op} ${z} を しよう。`};
+  }
+  if(prob.fmt==='blank'){
+    const hideFirst=prob.display[0]==='□',c=prob.display[4],known=hideFirst?b:a;
+    if(op==='+') return c<=20
+      ?{fig:tenFrames([...rep(known,'p'),...rep(c-known,'q')]),text:`ぜんぶで ${c}こ。あおは ${known}こ。\nしろい まるは なんこ？`}
+      :{fig:columnFigure(c,'−',known),text:`${c} から ${known} を ひくと わかるよ。`};
+    if(op==='−') return hideFirst
+      ?{fig:b+c<=20?tenFrames([...rep(c,'p'),...rep(b,'s')]):columnFigure(c,'+',b),text:`${b} ひいたら ${c} のこった。\n${c} と ${b} を あわせると もとの かず。`}
+      :{fig:a<=20?tenFrames([...rep(c,'p'),...rep(a-c,'q')]):columnFigure(a,'−',c),text:`${a} から ${c} を ひくと わかるよ。`};
+    return {fig:dotRow(rep(c,'p'),a),text:`よこに ${a}こずつ ならんでいるよ。\nなんれつ あるかな？`};
+  }
+  if(op==='+'){
+    if(a+b<=20) return {fig:tenFrames([...rep(a,'p'),...rep(b,'s')]),text:a+b>10?'10の まとまりと、あと いくつ？':'あおと オレンジを あわせると？'};
+    return {fig:columnFigure(a,'+',b),text:'いちの くらいから じゅんに たそう。'+((a%10+b%10>=10)?'\nくりあがりに ちゅうい！':'')};
+  }
+  if(op==='−'){
+    if(a<=20) return {fig:tenFrames([...rep(a-b,'p'),...rep(b,'x')]),text:`${a}こから ${b}こ とったよ。\nのこった あおは なんこ？`};
+    return {fig:columnFigure(a,'−',b),text:'いちの くらいから じゅんに ひこう。'+((a%10<b%10)?'\nひけない ときは となりから 10 かりてくるよ。':'')};
+  }
+  if(op==='×'){
+    if(a>9){const t=Math.floor(a/10)*10,o=a%10;
+      return {fig:'',text:o?`${a} を ${t} と ${o} に わけよう。\n${t} × ${b} と ${o} × ${b} を たすと？`:`${a/10} × ${b} の 10ばい だよ。`};}
+    return {fig:dotRow(rep(a*b,'p'),a),text:`${a}こずつ ${b}れつ。`+(b>1?`\n${a} × ${b-1} = ${a*(b-1)} から、あと ${a} ふえるよ。`:'')};
+  }
+  const rem=a%b;
+  return {fig:dotRow([...rep(a-rem,'p'),...rep(rem,'s')],b),
+    text:rem?`${b}こずつ ならべたよ。なんれつ できた？\nオレンジが あまり。あまりは ${b} より ちいさいよ。`
+            :`${b}こずつ ならべたよ。なんれつ できた？\n${b} の だんで ${a} に なるのは？`};
 }
 
 // ============================
-// LOGIN
+// にがてリスト（ふくしゅうテストで もういちど出す）
 // ============================
-function startGame(){
-  const name = document.getElementById('name-input').value.trim();
-  if(!name){document.getElementById('name-input').focus();return;}
-  loadState(name);
-  state.sessionCount = (state.sessionCount||0)+1;
+function addWeak(sid,prob){
+  const key=sid+'/'+probKey(prob);
+  state.weak=state.weak.filter(w=>w.key!==key);
+  state.weak.push({key,sid,prob});
+  if(state.weak.length>30) state.weak=state.weak.slice(-30);
   saveState();
-  document.getElementById('header-name').textContent = name+'さん';
-  updateExpBar();
-  touchDailyStreak();
-  // Init session manager
-  sessMgr = {
-    startTime: null, totalMs: SESSION_MINUTES*60*1000,
-    reviewScore: 0, reviewTotal: 0, reviewTimes: [],
-    stagesAtStart: [...state.cleared],
-    stagesNewlyCleared: [],
-    totalCorrect: 0, totalAttempts: 0,
-    bestStreak: 0, lastDiffTier: 1, lastStageWorked: null,
-  };
-  // Show Grade 1 chapter if not yet finished
-  const g1ch = state.g1chapter||0;
-  if(g1ch < 12){
-    state.g1chapter = g1ch + 1;
-    saveState();
-    showGrade1Chapter(state.g1chapter);
-  } else {
-    const cleared = STAGES.filter(s=>isCleared(s.id));
-    if(cleared.length > 0) startReviewTest();
-    else{startSessionTimer();renderMap();showScreen('map');}
-  }
 }
-document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')startGame();});
-
-// ============================
-// REVIEW TEST
-// ============================
-let reviewState = {problems:[],current:0,correct:0,answers:[],waiting:false,currentAnswer:'',startTime:0};
-
-function startReviewTest(){
-  const cleared = STAGES.filter(s=>isCleared(s.id));
-  const problems = [];
-  const recent = [];
-  for(let i=0;i<10;i++){
-    const stage = cleared[Math.floor(Math.random()*cleared.length)];
-    problems.push({stage, problem:generateProblem(stage,1,{plain:true,recent})});
-  }
-  reviewState = {problems,current:0,correct:0,answers:[],waiting:false,currentAnswer:'',startTime:0};
-  showScreen('review');
-  showReviewProblem();
-}
-
-function showReviewProblem(){
-  const idx = reviewState.current;
-  if(idx >= reviewState.problems.length){ showReviewResult(); return; }
-  const {stage,problem} = reviewState.problems[idx];
-  reviewState.currentAnswer = '';
-  reviewState.waiting = false;
-  reviewState.startTime = Date.now();
-  // progress
-  const pct = (idx/10)*100;
-  document.getElementById('rev-prog-fill').style.width = pct+'%';
-  document.getElementById('rev-q-num').textContent = `${idx+1} / 10`;
-  // problem
-  document.getElementById('rev-q-hint').textContent = problem.hint || `（${stage.name}）`;
-  document.getElementById('rev-q-text').innerHTML = problem.display.map(t=>{
-    if(t==='?') return '';
-    if(['+','−','×','÷'].includes(t)) return `<span class="q-op">${t}</span>`;
-    return `<span>${t}</span>`;
-  }).join('');
-  updateRevAnswerDisplay();
-  document.getElementById('rev-question-box').className='question-box';
-  document.getElementById('rev-feedback-msg').textContent='';
-  document.getElementById('rev-ok-btn').disabled=false;
-  document.getElementById('review-problem-area').style.display='flex';
-  document.getElementById('review-result-area').style.display='none';
-}
-
-function updateRevAnswerDisplay(){
-  const el=document.getElementById('rev-ans-display');
-  if(!reviewState.currentAnswer){el.textContent='　';el.className='answer-display empty';}
-  else{el.textContent=reviewState.currentAnswer;el.className='answer-display';}
-}
-
-function revNumPress(n){
-  if(reviewState.waiting) return;
-  if(reviewState.currentAnswer.length>=4) return;
-  reviewState.currentAnswer+=n;
-  updateRevAnswerDisplay();
-}
-function revNumDel(){
-  if(reviewState.waiting) return;
-  reviewState.currentAnswer=reviewState.currentAnswer.slice(0,-1);
-  updateRevAnswerDisplay();
-}
-function revSubmit(){
-  if(reviewState.waiting||!reviewState.currentAnswer) return;
-  document.getElementById('rev-ok-btn').disabled=true;
-  const elapsed = Date.now()-reviewState.startTime;
-  sessMgr.reviewTimes.push(elapsed);
-  const {problem} = reviewState.problems[reviewState.current];
-  const correct = parseInt(reviewState.currentAnswer)===problem.answer;
-  if(correct) reviewState.correct++;
-  reviewState.answers.push({correct,elapsed});
-  const box=document.getElementById('rev-question-box');
-  const fb=document.getElementById('rev-feedback-msg');
-  box.className='question-box '+(correct?'correct':'wrong');
-  if(!correct){
-    fb.textContent=`こたえは ${problem.answer} だよ`;
-    fb.className='feedback-msg ng';
-  } else {
-    fb.textContent='せいかい！ 🎉';
-    fb.className='feedback-msg ok';
-  }
-  reviewState.waiting=true;
-  reviewState.current++;
-  setTimeout(showReviewProblem, correct?500:1000);
-}
-
-function showReviewResult(){
-  sessMgr.reviewScore = reviewState.correct;
-  sessMgr.reviewTotal = 10;
-  const pct = Math.round((reviewState.correct/10)*100);
-  const icon = pct>=80?'🌟':pct>=60?'👍':'💪';
-  const msg = pct>=90?'かんぺき！':pct>=70?'よくできました！':pct>=50?'がんばりました！':'つぎはもっとできるよ！';
-  document.getElementById('rev-prog-fill').style.width='100%';
-  document.getElementById('review-result-area').innerHTML=`
-    <div class="review-result">
-      <div style="font-size:4rem">${icon}</div>
-      <div class="rev-score">${reviewState.correct}<span style="font-size:1.5rem;color:var(--muted)">/10</span></div>
-      <div class="rev-score-label">${msg}</div>
-      <div class="rev-detail-grid">
-        <div class="rev-detail-item"><div class="rev-detail-num">${pct}%</div><div class="rev-detail-lbl">せいかいりつ</div></div>
-        <div class="rev-detail-item"><div class="rev-detail-num">${state.cleared.length}</div><div class="rev-detail-lbl">クリアすてーじ</div></div>
-      </div>
-      <button class="proceed-btn" onclick="proceedToMap()">🗺 がくしゅうをはじめる！</button>
-    </div>`;
-  document.getElementById('review-problem-area').style.display='none';
-  document.getElementById('review-result-area').style.display='flex';
-}
-
-function proceedToMap(){
-  startSessionTimer();
-  renderMap();
-  showScreen('map');
-}
-
-// ============================
-// MAP
-// ============================
-function renderMap(){
-  const starsEl=document.getElementById('header-stars');
-  if(starsEl) starsEl.textContent=state.stars;
-  updateStreakBadge();
-  renderOverallProgress();
-  const grades=[...new Set(STAGES.map(s=>s.grade))];
-  document.getElementById('grade-sections').innerHTML=grades.map(grade=>{
-    const stages=STAGES.filter(s=>s.grade===grade);
-    const cnt=stages.filter(s=>isCleared(s.id)).length;
-    return `<div class="grade-section">
-      <div class="grade-banner">
-        ${stages[0].gradeEmoji} <strong>${grade}</strong>
-        <span style="margin-left:auto;font-size:0.85rem;color:var(--muted)">${cnt}/${stages.length} クリア</span>
-      </div>
-      <div class="stage-grid">${stages.map(renderStageBtn).join('')}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderOverallProgress(){
-  const total=STAGES.length;
-  const cleared=state.cleared.length;
-  const pct=Math.round((cleared/total)*100);
-  const grades=[...new Set(STAGES.map(s=>s.grade))];
-  const gradeBadges=grades.map(g=>{
-    const gs=STAGES.filter(s=>s.grade===g);
-    const cc=gs.filter(s=>isCleared(s.id)).length;
-    const cls=cc===gs.length?'complete':cc>0?'partial':'locked';
-    const emoji=cc===gs.length?'✅':cc>0?'📖':'🔒';
-    return `<span class="op-grade-badge ${cls}">${emoji} ${g} ${cc}/${gs.length}</span>`;
-  }).join('');
-  const next=STAGES.find(s=>isAvailable(s.id)&&!isCleared(s.id));
-  document.getElementById('overall-progress').innerHTML=`
-    <div class="op-title">
-      <span>🗺 ぜんたいのしんちょく（小1〜小3）</span>
-      <span class="op-pct">${pct}%</span>
-    </div>
-    <div class="op-bar"><div class="op-fill" style="width:${pct}%"></div></div>
-    <div class="op-markers">
-      <span>はじめ</span><span>小1おわり</span><span>小2おわり</span><span>ゴール🏁</span>
-    </div>
-    <div class="op-grade-badges">${gradeBadges}</div>
-    ${next?`<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted)">▶ つぎのステージ: <strong>${next.name}</strong>（${next.desc}）</div>`:'<div style="margin-top:0.5rem;font-size:0.85rem;font-weight:700;color:var(--green)">🎓 ぜんぶクリア！すごい！</div>'}`;
-}
-
-function renderStageBtn(s){
-  const cleared=isCleared(s.id),avail=isAvailable(s.id);
-  const cls=cleared?'cleared':avail?'available':'locked';
-  const prog=state.stageProgress[s.id];
-  const stars=cleared?(prog?.bestStreak>=10?'⭐⭐⭐':prog?.bestStreak>=5?'⭐⭐':'⭐'):'';
-  if(!avail) return `<button class="stage-btn locked" disabled>
-    <div style="font-size:1.5rem">🔒</div><div class="stage-name" style="font-size:0.65rem">${s.name}</div>
-  </button>`;
-  return `<button class="stage-btn ${cls}" onclick="startStage(${s.id})">
-    ${cleared?'<div class="cleared-badge">✓</div>':''}
-    <div class="stage-num">${s.id}</div>
-    <div class="stage-name">${s.name}</div>
-    <div class="stage-stars">${cleared?stars:'▶'}</div>
-  </button>`;
-}
-
-function goToMap(){stopTimer();renderMap();showScreen('map');}
+function removeWeak(key){state.weak=state.weak.filter(w=>w.key!==key);saveState();}
 
 // ============================
 // DIFFICULTY PARAMS
@@ -1655,16 +1084,18 @@ function getDiffParams(stage,tier){
   const s=stage;
   switch(s.type){
     case 'add':{
-      const sc=[0.4,1.0,1.6][tier];
+      // むずかしい でも ステージの範囲（maxR）の中で少し大きくするだけ
+      const sc=[0.7,1.0,s.maxR<=10?1.8:1.3][tier];
       return{a:[s.a[0],Math.max(s.a[0]+1,Math.round(s.a[1]*sc))],b:[s.b[0],Math.max(s.b[0]+1,Math.round(s.b[1]*sc))],maxR:s.maxR};
     }
     case 'sub':{
-      const sc=[0.45,1.0,1.5][tier];
-      return{a:[s.a[0],Math.max(s.a[0]+2,Math.round(s.a[1]*sc))],b:[s.b[0],Math.max(s.b[0]+1,Math.round(s.b[1]*sc))],minR:s.minR};
+      const sc=[0.7,1.0,1.0][tier];
+      const lo=tier===2?Math.round((s.a[0]+s.a[1])/2):s.a[0];
+      return{a:[lo,Math.max(lo+2,Math.round(s.a[1]*sc))],b:[s.b[0],Math.max(s.b[0]+1,Math.round(s.b[1]*sc))],minR:s.minR};
     }
     case 'mul':{
       const half=s.tables.slice(0,Math.ceil(s.tables.length/2));
-      const bRanges=[[1,4],[1,7],[5,9]];
+      const bRanges=[[1,5],[1,9],[4,9]];
       return{tables:tier===0?half:s.tables,bRange:bRanges[tier]};
     }
     case 'mul2':{
@@ -1698,10 +1129,12 @@ function genCore(stage,tier){
       do{a=randInt(p.a[0],p.a[1]);b=randInt(p.b[0],p.b[1]);}while(a+b>p.maxR);
       answer=a+b; display=[a,'+',b,'=','?']; break;
     case 'sub':
-      let t=0;
-      do{a=randInt(p.a[0],p.a[1]);b=randInt(p.b[0],Math.min(p.b[1],a-1));t++;}
-      while((a-b<(p.minR??0)||a<=b)&&t<50);
-      answer=a-b; display=[a,'−',b,'=','?']; break;
+      // 答えを先に決める（答えが 1 や 2 ばかりに かたよらないように）
+      for(;;){
+        answer=randInt(1,p.a[1]-p.b[0]);
+        const lo=Math.max(p.b[0],p.a[0]-answer),hi=Math.min(p.b[1],p.a[1]-answer);
+        if(lo<=hi){b=randInt(lo,hi);a=answer+b;break;}
+      } display=[a,'−',b,'=','?']; break;
     case 'mul':{
       const tbl=p.tables[randInt(0,p.tables.length-1)];
       b=randInt(p.bRange[0],p.bRange[1]);a=tbl;
@@ -1758,8 +1191,8 @@ function toThree(stage,tier){
   if(stage.type==='sub'){
     let a,b,c,tries=0;
     do{a=randInt(p.a[0],p.a[1]);b=randInt(p.b[0],Math.min(p.b[1],a-1));c=randInt(1,Math.max(1,a-b-(p.minR??0)));tries++;}
-    while((a-b-c<(p.minR??0)||a<=b)&&tries<50);
-    if(a-b-c<(p.minR??0)) return null;
+    while(a-b-c<1&&tries<50);
+    if(a-b-c<1) return null;
     return {a,b,answer:a-b-c,display:[a,'−',b,'−',c,'=','?'],hint:'まえから じゅんばんに！',fmt:'three'};
   }
   return null;
@@ -1767,6 +1200,7 @@ function toThree(stage,tier){
 
 // --- dedup key: 同じ問題（および たし算・かけ算の a↔b いれかえ）をふせぐ ---
 function probKey(prob){
+  if(prob.fmt==='puzzle') return prob.kind+':'+JSON.stringify(prob.v);
   const nums=prob.display.filter(t=>typeof t==='number');
   const op=prob.display[1];
   const commutative=(prob.fmt==='std'&&(op==='+'||op==='×'));
@@ -1778,6 +1212,7 @@ function generateProblem(stage,tier,opts){
   opts=opts||{};
   const recent=opts.recent||[];
   const makeOne=()=>{
+    if(stage.type==='puzzle') return genPuzzle(stage);
     let prob=genCore(stage,tier);
     // tier2（むずかしい）では 35% で思考問題に変換
     if(!opts.plain && tier===2 && ['add','sub','mul'].includes(stage.type) && Math.random()<0.35){
@@ -1813,365 +1248,6 @@ function generateProblem(stage,tier,opts){
   return prob;
 }
 
-// ============================
-// START STAGE
-// ============================
-function startStage(id){
-  const stage=STAGES.find(s=>s.id===id);
-  session={
-    stageId:id,correct:0,attempts:0,
-    lives:MAX_LIVES,streak:0,bestStreak:0,
-    currentAnswer:'',problem:null,waiting:false,
-    diffTier:1,speedHistory:[],windowCorrect:0,windowAttempts:0,
-    problemStartTime:0,recentKeys:[],
-  };
-  sessMgr.lastStageWorked = stage.name;
-  document.getElementById('prob-stage-title').textContent=`Stage ${id}「${stage.name}」`;
-  document.getElementById('prob-stage-desc').textContent=stage.desc;
-  // Show story intro only on first visit
-  const story=STAGE_STORY[id];
-  const alreadySeen=(state.storyShown||[]).includes(id);
-  if(story && !alreadySeen){
-    state.storyShown=[...(state.storyShown||[]),id];
-    saveState();
-    document.getElementById('story-setting').textContent=story.setting;
-    document.getElementById('story-char').textContent=story.char;
-    document.getElementById('story-char-name').textContent=story.charName;
-    document.getElementById('story-text').textContent=story.intro;
-    document.getElementById('screen-story').style.background=
-      `linear-gradient(135deg, ${storyBg(id)} 0%, ${storyBg2(id)} 100%)`;
-    showScreen('story');
-  } else {
-    beginStage();
-  }
-}
-
-function storyBg(id){
-  const colors=['#e8f5e9','#fff3e0','#e3f2fd','#f3e5f5','#e8eaf6',
-                '#fce4ec','#e0f7fa','#fff8e1','#fbe9e7','#e8f5e9',
-                '#e3f2fd','#f3e5f5','#fce4ec','#e8eaf6','#fffde7'];
-  return colors[(id-1)%colors.length];
-}
-function storyBg2(id){
-  const colors=['#c8e6c9','#ffe0b2','#bbdefb','#e1bee7','#c5cae9',
-                '#f8bbd0','#b2ebf2','#fff9c4','#ffccbc','#c8e6c9',
-                '#bbdefb','#e1bee7','#f8bbd0','#c5cae9','#fff9c4'];
-  return colors[(id-1)%colors.length];
-}
-
-function beginStage(){
-  showScreen('problem');
-  updateDiffBadge();
-  nextProblem();
-}
-
-function nextProblem(){
-  const stage=STAGES.find(s=>s.id===session.stageId);
-  session.problem=generateProblem(stage,session.diffTier,{recent:session.recentKeys});
-  session.currentAnswer='';session.waiting=false;
-  session.problemStartTime=Date.now();
-  updateAnswerDisplay();renderQuestion();updateProgress();
-  document.getElementById('question-box').className='question-box';
-  document.getElementById('feedback-msg').textContent='';
-  document.getElementById('feedback-msg').className='feedback-msg';
-  document.getElementById('ok-btn').disabled=false;
-  startTimerBar(stage.type);
-}
-
-// ============================
-// TIMER BAR
-// ============================
-function startTimerBar(type){
-  stopTimer();
-  const cfg=SPEED_CFG[type]||SPEED_CFG.add;
-  const total=cfg.slow*1.2;
-  const bar=document.getElementById('timer-bar');
-  bar.style.width='100%';bar.style.background='#27ae60';
-  const start=Date.now();
-  timerInterval=setInterval(()=>{
-    const pct=Math.max(0,100-((Date.now()-start)/total)*100);
-    bar.style.width=pct+'%';
-    bar.style.background=pct>60?'#27ae60':pct>30?'#f39c12':'#e74c3c';
-    if(pct<=0)stopTimer();
-  },80);
-}
-function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
-
-// ============================
-// RENDER QUESTION
-// ============================
-function renderQuestion(){
-  const{display,hint,storyText,fmt}=session.problem;
-  document.getElementById('story-sentence').style.display='none';
-  document.getElementById('q-hint').textContent=hint||'';
-  const qEl=document.getElementById('q-text');
-  if(fmt==='word'&&storyText){
-    qEl.className='question-text word';
-    qEl.innerHTML=storyText.replace(/\n/g,'<br>');
-  } else {
-    qEl.className='question-text';
-    qEl.innerHTML=display.map(t=>{
-      if(t==='?') return '';
-      if(t==='□') return '<span class="q-blank">□</span>';
-      if(['+','−','×','÷'].includes(t)) return `<span class="q-op">${t}</span>`;
-      return `<span>${t}</span>`;
-    }).join('');
-  }
-}
-
-function updateProgress(){
-  const pct=(session.correct/REQUIRED_CORRECT)*100;
-  document.getElementById('prog-fill').style.width=pct+'%';
-  document.getElementById('prob-count').textContent=`${session.correct} / ${REQUIRED_CORRECT}もん`;
-  document.getElementById('prob-streak').textContent=`🔥 ${session.streak}れんぞく`;
-  document.getElementById('prob-hearts').textContent='❤️'.repeat(session.lives)+'🖤'.repeat(MAX_LIVES-session.lives);
-}
-
-function updateAnswerDisplay(){
-  const el=document.getElementById('ans-display');
-  if(!session.currentAnswer){el.textContent='　';el.className='answer-display empty';}
-  else{el.textContent=session.currentAnswer;el.className='answer-display';}
-}
-
-// ============================
-// ADAPTIVE DIFFICULTY
-// ============================
-function updateDiffTier(elapsed,wasCorrect){
-  const stage=STAGES.find(s=>s.id===session.stageId);
-  const cfg=SPEED_CFG[stage.type]||SPEED_CFG.add;
-  session.windowAttempts++;
-  if(wasCorrect){session.windowCorrect++;session.speedHistory.push(elapsed);}
-  if(elapsed!=null){
-    const sec=(elapsed/1000).toFixed(1);
-    const spd=elapsed<cfg.fast?'⚡ はやい！':elapsed>cfg.slow?'🐢 ゆっくり':`⏱ ${sec}s`;
-    document.getElementById('speed-badge').textContent=spd;
-  }
-  if(session.windowAttempts<SPEED_WINDOW) return;
-  const acc=session.windowCorrect/session.windowAttempts;
-  const recent=session.speedHistory.slice(-SPEED_WINDOW);
-  const avgTime=recent.length>0?recent.reduce((a,b)=>a+b,0)/recent.length:cfg.slow;
-  const old=session.diffTier;
-  if(avgTime<cfg.fast&&acc>=0.8) session.diffTier=Math.min(2,session.diffTier+1);
-  else if(avgTime>cfg.slow||acc<0.55) session.diffTier=Math.max(0,session.diffTier-1);
-  session.windowCorrect=0;session.windowAttempts=0;
-  if(session.diffTier!==old){updateDiffBadge();showDiffPopup(session.diffTier>old);}
-}
-
-function updateDiffBadge(){
-  const d=DIFF_LABELS[session.diffTier];
-  const el=document.getElementById('diff-badge');
-  el.textContent=d.text;el.className='diff-badge '+d.cls;
-}
-
-function showDiffPopup(up){
-  const popup=document.getElementById('diff-popup');
-  const d=DIFF_LABELS[session.diffTier];
-  popup.innerHTML=up?`🔼 むずかしくなったよ！<br><span style="font-size:1rem">${d.text}</span>`
-                    :`🔽 やさしくなったよ！<br><span style="font-size:1rem">${d.text}</span>`;
-  popup.classList.add('show');
-  setTimeout(()=>popup.classList.remove('show'),1800);
-}
-
-// ============================
-// NUMPAD
-// ============================
-function numPress(n){
-  if(session.waiting) return;
-  const stage=STAGES.find(s=>s.id===session.stageId);
-  if(stage?.type==='divr'){handleDivrInput(n);return;}
-  if(session.currentAnswer.length>=4) return;
-  session.currentAnswer+=n;updateAnswerDisplay();
-}
-function handleDivrInput(n){
-  const cur=session.currentAnswer;
-  if(!cur.includes('|')){if(cur.length<2)session.currentAnswer=cur+n;}
-  else{const p=cur.split('|');if(p[1].length<2)session.currentAnswer=p[0]+'|'+p[1]+n;}
-  displayDivr();
-}
-function displayDivr(){
-  const cur=session.currentAnswer;
-  const el=document.getElementById('ans-display');
-  if(!cur){el.textContent='　';el.className='answer-display empty';return;}
-  const p=cur.split('|');
-  el.textContent=p.length>1?p[0]+'あまり'+p[1]:p[0];
-  el.className='answer-display';
-}
-function numDel(){
-  if(session.waiting) return;
-  const stage=STAGES.find(s=>s.id===session.stageId);
-  session.currentAnswer=session.currentAnswer.slice(0,-1);
-  if(stage?.type==='divr')displayDivr();else updateAnswerDisplay();
-}
-
-document.addEventListener('keydown',e=>{
-  if(!document.getElementById('screen-problem').classList.contains('active')) return;
-  if(e.key>='0'&&e.key<='9') numPress(e.key);
-  else if(e.key==='Backspace') numDel();
-  else if(e.key==='Enter') submitAnswer();
-});
-
-// ============================
-// SUBMIT
-// ============================
-function submitAnswer(){
-  if(session.waiting||!session.currentAnswer) return;
-  document.getElementById('ok-btn').disabled=true;
-  stopTimer();
-  const elapsed=Date.now()-session.problemStartTime;
-  const stage=STAGES.find(s=>s.id===session.stageId);
-  const userAns=session.currentAnswer;
-  const correctAns=session.problem.answer;
-  let isCorrect;
-  if(stage.type==='divr'){
-    const p=userAns.split('|');
-    isCorrect=(p.length===2?`${p[0]}あまり${p[1]}`:'')===String(correctAns);
-  } else {
-    isCorrect=parseInt(userAns)===correctAns;
-  }
-  session.attempts++;
-  // 保護者レポート用に記録
-  let uaStr=userAns;
-  if(stage.type==='divr'){const pp=userAns.split('|');uaStr=pp.length===2?`${pp[0]}あまり${pp[1]}`:userAns;}
-  logAttempt(stage,session.problem,uaStr,isCorrect,elapsed);
-  const box=document.getElementById('question-box');
-  const fb=document.getElementById('feedback-msg');
-  if(isCorrect){
-    session.correct++;session.streak++;
-    if(session.streak>session.bestStreak)session.bestStreak=session.streak;
-    box.className='question-box correct';
-    fb.textContent=['せいかい！ 🎉','すごい！ ✨','やったね！ 🌟','かんぺき！ 💯'][Math.floor(Math.random()*4)];
-    fb.className='feedback-msg ok';
-    AudioEngine.sfx('correct');
-    // accumulate into sessMgr
-    sessMgr.totalCorrect++;
-    // EXP
-    let expGain=10;
-    if(session.streak===5) expGain+=15;
-    if(session.streak===10) expGain+=25;
-    if(session.streak===15) expGain+=40;
-    earnExp(expGain);
-  } else {
-    session.lives--;session.streak=0;
-    box.className='question-box wrong';
-    fb.textContent=`こたえは ${correctAns} だよ 💦`;
-    fb.className='feedback-msg ng';
-    AudioEngine.sfx('wrong');
-  }
-  sessMgr.totalAttempts++;
-  if(session.bestStreak>sessMgr.bestStreak) sessMgr.bestStreak=session.bestStreak;
-  sessMgr.lastDiffTier=session.diffTier;
-  session.waiting=true;
-  updateProgress();
-  updateDiffTier(isCorrect?elapsed:null,isCorrect);
-  if(session.lives<=0){
-    setTimeout(()=>{document.getElementById('gameover-popup').style.display='flex';},800);
-    return;
-  }
-  if(session.correct>=REQUIRED_CORRECT){setTimeout(showClear,800);return;}
-  setTimeout(nextProblem,isCorrect?600:1400);
-}
-
-// ============================
-// STAGE CLEAR
-// ============================
-function showClear(){
-  const id=session.stageId;
-  const stage=STAGES.find(s=>s.id===id);
-  const acc=Math.round((session.correct/session.attempts)*100);
-  const earnedStars=session.bestStreak>=15?3:session.bestStreak>=7?2:1;
-  const wasNew=!isCleared(id);
-  if(wasNew){state.cleared.push(id);sessMgr.stagesNewlyCleared.push(stage.name);}
-  state.stars+=earnedStars;
-  state.stageProgress[id]={correct:session.correct,attempts:session.attempts,bestStreak:session.bestStreak,stars:earnedStars,acc};
-  saveState();
-  earnExp(wasNew?100:30);
-  document.getElementById('cs-correct').textContent=session.correct;
-  document.getElementById('cs-acc').textContent=acc+'%';
-  document.getElementById('cs-streak').textContent=session.bestStreak;
-  document.getElementById('cs-stars').textContent='+'+earnedStars;
-  document.getElementById('clear-stars').textContent='⭐'.repeat(earnedStars)+'☆'.repeat(3-earnedStars);
-  const storyData=STAGE_STORY[id];
-  document.getElementById('clear-msg').textContent=`「${stage.name}」をクリア！おめでとう！`;
-  // Story outro — pick variant based on performance
-  let outroEl=document.getElementById('story-outro-box');
-  if(!outroEl){outroEl=document.createElement('div');outroEl.id='story-outro-box';outroEl.className='story-outro';
-    document.getElementById('clear-stars').insertAdjacentElement('afterend',outroEl);}
-  if(storyData){
-    const perfLevel = acc>=85 && session.bestStreak>=7 ? 2 : acc>=65 ? 1 : 0;
-    const outro = Array.isArray(storyData.outro) ? storyData.outro[perfLevel] : storyData.outro;
-    // Add performance label
-    const label = perfLevel===2 ? '🌟 だいかつやく！' : perfLevel===1 ? '👍 よくできました！' : '💪 もういちど！';
-    outroEl.innerHTML = `<div style="font-weight:900;margin-bottom:0.4rem;font-size:0.9rem">${label}</div>${outro.replace(/\n/g,'<br>')}`;
-    outroEl.style.display='block';
-    outroEl.style.borderColor = perfLevel===2?'#ffd700':perfLevel===1?'#ffd089':'#b0bec5';
-  } else {outroEl.style.display='none';}
-  const starsEl2=document.getElementById('header-stars');
-  if(starsEl2) starsEl2.textContent=state.stars;
-  const next=STAGES.find(s=>s.id===id+1);
-  const btn=document.getElementById('next-stage-btn');
-  if(next){btn.style.display='block';btn.textContent=`つぎのステージ「${next.name}」へ →`;}
-  else{btn.style.display='none';}
-  showScreen('clear');
-  AudioEngine.sfx('clear');
-  spawnConfetti();
-}
-
-function goToNextStage(){
-  const nextId=session.stageId+1;
-  if(STAGES.find(s=>s.id===nextId)) startStage(nextId);
-  else goToMap();
-}
-
-// ============================
-// SESSION SUMMARY
-// ============================
-function showSummary(){
-  clearInterval(sessTimerInterval);
-  const now=new Date();
-  const dateStr=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
-  const elapsed=sessMgr.startTime?Math.round((Date.now()-sessMgr.startTime)/60000):30;
-  const totalC=state.cleared.length;
-  const totalS=STAGES.length;
-  const pct=Math.round((totalC/totalS)*100);
-  const acc=sessMgr.totalAttempts>0?Math.round((sessMgr.totalCorrect/sessMgr.totalAttempts)*100):0;
-  const revPct=sessMgr.reviewTotal>0?Math.round((sessMgr.reviewScore/sessMgr.reviewTotal)*100):null;
-  const avgRevTime=sessMgr.reviewTimes.length>0
-    ?(sessMgr.reviewTimes.reduce((a,b)=>a+b,0)/sessMgr.reviewTimes.length/1000).toFixed(1)+'s'
-    :'—';
-  document.getElementById('summary-date').textContent=`${dateStr} ／ ${elapsed}分`;
-  // Review card
-  if(sessMgr.reviewTotal>0){
-    document.getElementById('sum-rev-score').textContent=`${sessMgr.reviewScore}/10`;
-    document.getElementById('sum-rev-pct').textContent=revPct+'%';
-    document.getElementById('sum-rev-time').textContent=avgRevTime;
-  } else {
-    document.getElementById('sum-rev-score').textContent='—';
-    document.getElementById('sum-rev-pct').textContent='—';
-    document.getElementById('sum-rev-time').textContent='—';
-  }
-  // Learning card
-  document.getElementById('sum-correct').textContent=sessMgr.totalCorrect;
-  document.getElementById('sum-acc').textContent=acc+'%';
-  document.getElementById('sum-streak').textContent=sessMgr.bestStreak;
-  document.getElementById('sum-stage').textContent=sessMgr.lastStageWorked||'—';
-  document.getElementById('sum-diff').textContent=DIFF_LABELS[sessMgr.lastDiffTier].text;
-  // Overall progress
-  document.getElementById('sum-ops-fill').style.width=pct+'%';
-  document.getElementById('sum-ops-text').textContent=`${totalC} / ${totalS} ステージ`;
-  document.getElementById('sum-ops-pct').textContent=pct+'%';
-  const grades=[...new Set(STAGES.map(s=>s.grade))];
-  document.getElementById('sum-grade-detail').innerHTML=grades.map(g=>{
-    const gs=STAGES.filter(s=>s.grade===g);
-    const cc=gs.filter(s=>isCleared(s.id)).length;
-    return `${g}: ${cc}/${gs.length}`;
-  }).join(' ／ ');
-  // Auto comment
-  document.getElementById('sum-comment').innerHTML=generateComment(acc,sessMgr.bestStreak,sessMgr.lastDiffTier,sessMgr.stagesNewlyCleared);
-  // Build print report
-  buildPrintReport(dateStr,elapsed,acc,revPct,avgRevTime,pct,totalC,totalS);
-  showScreen('summary');
-}
-
 function generateComment(acc,streak,diffTier,newStages){
   let main='';
   if(acc>=90)        main='とてもよくできました！集中力が高く、自信を持って取り組んでいます。';
@@ -2188,26 +1264,6 @@ function generateComment(acc,streak,diffTier,newStages){
   return [main,diff,bonus,stage].filter(Boolean).join('<br>');
 }
 
-function startNextSession(){
-  state.sessionCount=(state.sessionCount||0)+1;
-  saveState();
-  touchDailyStreak();
-  sessMgr={
-    startTime:null,totalMs:SESSION_MINUTES*60*1000,
-    reviewScore:0,reviewTotal:0,reviewTimes:[],
-    stagesAtStart:[...state.cleared],stagesNewlyCleared:[],
-    totalCorrect:0,totalAttempts:0,bestStreak:0,lastDiffTier:1,lastStageWorked:null,
-  };
-  const g1ch=state.g1chapter||0;
-  if(g1ch<12){
-    state.g1chapter=g1ch+1;saveState();
-    showGrade1Chapter(state.g1chapter);
-  } else {
-    const cleared=STAGES.filter(s=>isCleared(s.id));
-    if(cleared.length>0) startReviewTest();
-    else{startSessionTimer();renderMap();showScreen('map');}
-  }
-}
 
 // ============================
 // PRINT REPORT
@@ -2230,8 +1286,8 @@ function buildPrintReport(dateStr,elapsed,acc,revPct,avgRevTime,totalPct,totalC,
   const comment=generateComment(acc,sessMgr.bestStreak,sessMgr.lastDiffTier,sessMgr.stagesNewlyCleared)
     .replace(/<br>/g,' ');
   const revRow=sessMgr.reviewTotal>0
-    ?`<tr><td>ふくしゅうテスト</td><td>${sessMgr.reviewScore}/10問（${revPct}%）</td></tr>`
-    :`<tr><td>ふくしゅうテスト</td><td>初回セッションのため実施なし</td></tr>`;
+    ?`<tr><td>きょうのコース</td><td>1回目で正解 ${sessMgr.reviewScore}/10問（${revPct}%）</td></tr>`
+    :`<tr><td>きょうのコース</td><td>未実施</td></tr>`;
 
   document.getElementById('report-content').innerHTML=`
     <div class="report-header">
@@ -2296,17 +1352,9 @@ function printReport(){
 }
 
 // ============================
-// GAME OVER RETRY
-// ============================
-function retryStage(){
-  document.getElementById('gameover-popup').style.display='none';
-  startStage(session.stageId);
-}
-
-// ============================
 // PARENT REPORT (苦手分析)
 // ============================
-const TYPE_LABELS={add:'たし算',sub:'ひき算',mul:'かけ算(九九)',mul2:'かけ算(2けた)',div:'わり算',divr:'あまりのわり算'};
+const TYPE_LABELS={add:'たし算',sub:'ひき算',mul:'かけ算(九九)',mul2:'かけ算(2けた)',div:'わり算',divr:'あまりのわり算',puzzle:'考える問題（パズル）'};
 const FMT_LABELS={blank:'虫食い算',three:'3つの数の計算',word:'文章題'};
 
 function pbarRow(label,ok,n,extra){
@@ -2343,7 +1391,7 @@ function showParentReport(){
     totalN++;totalOk+=e.ok;totalMs+=e.ms||0;
     if(!byType[e.type])byType[e.type]={n:0,ok:0,ms:0};
     byType[e.type].n++;byType[e.type].ok+=e.ok;byType[e.type].ms+=e.ms||0;
-    if(e.fmt&&e.fmt!=='std'){
+    if(e.fmt&&e.fmt!=='std'&&e.fmt!=='puzzle'){
       if(!byFmt[e.fmt])byFmt[e.fmt]={n:0,ok:0};
       byFmt[e.fmt].n++;byFmt[e.fmt].ok+=e.ok;
     }
@@ -2385,16 +1433,16 @@ function showParentReport(){
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;font-size:0.85rem">
         <div style="flex:1;min-width:90px;background:#fff3e0;border-radius:10px;padding:0.5rem;text-align:center">
           <div style="font-size:1.3rem;font-weight:900;color:#e65100">🔥 ${state.streakDays||0}日</div>
-          <div style="font-size:0.7rem;color:#90a4ae">連続学習</div></div>
+          <div style="font-size:0.75rem;color:#5b6b78">連続学習</div></div>
         <div style="flex:1;min-width:90px;background:#e3f2fd;border-radius:10px;padding:0.5rem;text-align:center">
           <div style="font-size:1.3rem;font-weight:900;color:#1565c0">${totalN}問</div>
-          <div style="font-size:0.7rem;color:#90a4ae">直近の学習量</div></div>
+          <div style="font-size:0.75rem;color:#5b6b78">直近の学習量</div></div>
         <div style="flex:1;min-width:90px;background:#e8f5e9;border-radius:10px;padding:0.5rem;text-align:center">
           <div style="font-size:1.3rem;font-weight:900;color:#2e7d32">${acc}%</div>
-          <div style="font-size:0.7rem;color:#90a4ae">正答率</div></div>
+          <div style="font-size:0.75rem;color:#5b6b78">正答率</div></div>
         <div style="flex:1;min-width:90px;background:#f3e5f5;border-radius:10px;padding:0.5rem;text-align:center">
           <div style="font-size:1.3rem;font-weight:900;color:#6a1b9a">${avgAll}秒</div>
-          <div style="font-size:0.7rem;color:#90a4ae">平均回答時間</div></div>
+          <div style="font-size:0.75rem;color:#5b6b78">平均回答時間</div></div>
       </div>
     </div>
     <div class="parent-card">
@@ -2404,12 +1452,23 @@ function showParentReport(){
     <div class="parent-card">
       <h3>📊 計算の種類別 正答率</h3>
       ${typeRows}
-      ${fmtRows?`<div style="font-size:0.75rem;color:#90a4ae;margin:0.6rem 0 0.3rem">▼ 思考問題（むずかしいレベルで出題）</div>${fmtRows}`:''}
+      ${fmtRows?`<div style="font-size:0.75rem;color:#90a4ae;margin:0.6rem 0 0.3rem">▼ 出題形式別</div>${fmtRows}`:''}
       ${weakMsg}
     </div>
     <div class="parent-card">
-      <h3>❌ 間違えた問題（最新15件）</h3>
+      <h3>❌ 1回目で間違えた問題（最新15件）</h3>
       ${missTable}
+    </div>
+    <div class="parent-card">
+      <h3>💪 にがてリスト（${state.weak.length}問）</h3>
+      <div style="font-size:0.85rem;line-height:1.6">${state.weak.length?`1回目で間違えた問題です。「きょうのコース」に最大3問ずつ出題し、1回目で正解すると消えます。`:'今たまっている問題はありません。'}</div>
+    </div>
+    <div class="parent-card">
+      <h3>⚙️ 設定</h3>
+      <div class="setting-row"><span>残り時間のバーを表示する<br><small>はじめはオフです。計算問題だけに表示します</small></span>
+      <button class="setting-btn" onclick="toggleTimerBar()">${state.timerOff?'オフ':'オン'}</button></div>
+      <div class="setting-row" style="margin-top:0.9rem"><span>音楽の音量<br><small>効果音はそのままです。押すたびに切り替わります</small></span>
+      <button class="setting-btn" id="bgm-btn" onclick="cycleBgm()">${['なし','小さめ','ふつう'][AudioEngine.getBgm()]}</button></div>
     </div>
     <div style="font-size:0.7rem;color:#b0bec5;text-align:center;padding-bottom:1rem">
       ※記録はこの端末のブラウザ内にのみ保存されます（直近400問・60日分）
@@ -2417,45 +1476,611 @@ function showParentReport(){
   showScreen('parent');
 }
 
-// ============================
-// CONFETTI
-// ============================
-function spawnConfetti(){
-  const colors=['#f6d365','#fda085','#84fab0','#667eea','#f093fb','#f5576c','#4facfe'];
-  for(let i=0;i<60;i++){
-    setTimeout(()=>{
-      const el=document.createElement('div');
-      el.className='confetti-piece';
-      el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${colors[~~(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*0.5}s;`;
-      document.body.appendChild(el);
-      setTimeout(()=>el.remove(),3000);
-    },i*30);
-  }
+function showFigure(prob,final){
+  const pz=prob.fmt==='puzzle',h=pz?{fig:'',text:puzzleHint(prob,final)}:hintFigure(prob),el=document.getElementById('figure');
+  el.innerHTML=h.fig+`<div class="fig-text">${h.text.replace(/\n/g,'<br>')}</div>`;
+  el.style.display='block';
+  document.getElementById('screen-problem').classList.add('hinting');
+  window.scrollTo(0,0);
+}
+function hideFigure(){const el=document.getElementById('figure');el.style.display='none';el.innerHTML='';document.getElementById('screen-problem').classList.remove('hinting');}
+function updateStreakBadge(){document.getElementById('day-streak-badge').textContent=state.streakDays>=1?`🔥 ${state.streakDays}にち`:'';}
+function showGrade1Chapter(ch){
+  const d=GRADE1_STORY[ch-1];
+  document.getElementById('ch-num').textContent=`だい${ch}わ（ぜんぶで ${GRADE1_STORY.length}わ）`;
+  document.getElementById('ch-title').textContent=d.title;
+  document.getElementById('ch-scene').textContent=d.scene;
+  document.getElementById('ch-text').textContent=d.text;
+  showScreen('chapter');
+  AudioEngine.sfx('chapter');
 }
 
 // ============================
-// INIT
+// かんがえる もんだい（パズル）
+// v に数だけを保存し、図は表示のときに作る。choose→answer は必ず1つに決まる
 // ============================
-(function(){
-  // Start title BGM on first tap (iOS requires user gesture)
-  document.addEventListener('click', function startAudio(){
-    AudioEngine.startTheme('title');
-    document.removeEventListener('click', startAudio);
-  }, {once:true});
+const PUZZLE_KINDS={
+  pyramid:{name:'かずの ピラミッド',desc:'となりどうしを たすと うえの かず'},
+  balance:{name:'てんびん',desc:'みぎと ひだりを おなじに しよう'},
+  pattern:{name:'きまり みつけ',desc:'かずの ならびの ひみつは？'},
+  symbol:{name:'くだものの かず',desc:'くだものに かくれた かずは？'},
+  blocks:{name:'つみき かぞえ',desc:'みえない つみきも あるよ'},
+  coins:{name:'おかいもの',desc:'おかねを かぞえよう'},
+  clock:{name:'とけい',desc:'ながい はりと みじかい はり'},
+};
+const GRADES=['小1','小2','小3'];
+const PUZZLES=GRADES.flatMap((grade,i)=>Object.keys(PUZZLE_KINDS).map(kind=>
+  ({id:`p-${kind}-${i+1}`,grade,lv:i+1,type:'puzzle',kind,...PUZZLE_KINDS[kind]})));
+function getStage(id){return STAGES.find(s=>s.id===id)||PUZZLES.find(s=>s.id===id);}
+const fun=n=>n+([1,3,4,6,8,0].includes(n%10)?'ぷん':'ふん');
+const pick=a=>a[randInt(0,a.length-1)];
+const FRUIT=['🍎','🍌','🍇'];
+const COIN_VALUES=[100,50,10,5,1];
 
-  const keys=Object.keys(localStorage).filter(k=>k.startsWith('juku_student_'));
-  if(keys.length===1){
-    const name=keys[0].replace('juku_student_','');
-    document.getElementById('name-input').value=name;
-    const raw=localStorage.getItem(keys[0]);
-    if(raw){
-      const s=JSON.parse(raw);
-      const exp=s.exp||0;
-      const idx=getAvatarIdx(exp);
-      document.querySelector('.mascot').textContent=AVATAR_FORMS[idx].emoji;
-    }
+function genPuzzle(stage){
+  const lv=stage.lv;let v,answer,sep;
+  switch(stage.kind){
+    case 'pyramid':{
+      const R=[[1,4],[3,20],[10,60]][lv-1];
+      const b=[randInt(...R),randInt(...R),randInt(...R)];
+      const m=pick(lv===1?[0,1]:[0,1,2]);
+      v={b,m};
+      answer=m===0?b[0]+2*b[1]+b[2]:m===1?b[1]+b[2]:b[2];break;}
+    case 'balance':{
+      if(lv===3){const x=randInt(2,9),y=randInt(3,9),z=randInt(1,x*y-1);v={x,op:'×',y,z};answer=x*y-z;}
+      else{const M=lv===1?6:35,x=randInt(lv===1?1:8,M),y=randInt(lv===1?3:8,M);
+        let z;do{z=randInt(1,x+y-1);}while(z===x||z===y);
+        v={x,op:'+',y,z};answer=x+y-z;}
+      break;}
+    case 'pattern':{
+      const mode=lv===1?'step':lv===2?pick(['step','grow']):pick(['grow','double','zig']);
+      const s=[];let d=0,e=0;
+      if(mode==='step'){
+        d=lv===1?pick([1,2,3,5,10]):pick([3,4,6,7,8,9,25,50]);
+        const down=Math.random()<0.4,first=randInt(1,lv===1?9:30);
+        for(let i=0;i<6;i++) s.push(first+d*i);
+        if(down){s.reverse();d=-d;}
+      }else if(mode==='grow'){d=randInt(1,lv);s.push(randInt(1,12));for(let i=0;i<5;i++) s.push(s[i]+d*(i+1));}
+      else if(mode==='double'){s.push(randInt(1,6));for(let i=0;i<5;i++) s.push(s[i]*2);}
+      else{d=randInt(4,12);e=randInt(1,d-1);s.push(randInt(1,20));for(let i=0;i<5;i++) s.push(i%2?s[i]-e:s[i]+d);}
+      v={s,k:mode==='step'?randInt(2,5):randInt(4,5),mode,d,e};answer=s[v.k];break;}
+    case 'symbol':{
+      if(lv===1){const x=randInt(1,5),y=randInt(1,8);v={x,y};answer=y;}
+      else if(lv===2){const x=randInt(2,12),y=randInt(2,15),z=randInt(2,20);v={x,y,z};answer=z;}
+      else{const x=randInt(2,9),y=randInt(2,9),z=randInt(2,30);v={x,y,z};answer=z;}
+      break;}
+    case 'blocks':{
+      const n=[2,3,3][lv-1],mx=lv===1?randInt(2,4):lv===2?3:4,h=[];
+      // 奥にいくほど高いか同じ。だから かくれた つみきの数は1つに決まる
+      for(let x=0;x<n;x++){h.push([]);for(let y=0;y<n;y++){
+        const lim=Math.min(x?h[x-1][y]:mx,y?h[x][y-1]:mx);
+        h[x].push(x+y===0?mx:randInt(lv===1?1:0,lim));}}
+      v={h};answer=h.flat().reduce((a,b)=>a+b,0);break;}
+    case 'coins':{
+      if(lv===1||(lv===2&&Math.random()<0.5)){
+        const c=lv===1?[0,0,randInt(1,4),randInt(0,1),randInt(0,4)]:[randInt(0,3),randInt(0,1),randInt(1,4),randInt(0,1),randInt(0,4)];
+        v={c};answer=c.reduce((t,n,i)=>t+n*COIN_VALUES[i],0);
+      }else if(lv===2){const p=randInt(11,95);v={pay:100,p:[p]};answer=100-p;}
+      else{const pay=pick([500,1000]),a=randInt(8,pay*0.045)*10,b=randInt(8,pay*0.045)*10;v={pay,p:[a,b]};answer=pay-a-b;}
+      break;}
+    case 'clock':{
+      const hr=randInt(1,12);
+      if(lv===1){const half=Math.random()<0.5;v={hr,mi:half?30:0};answer=hr;}
+      else if(lv===2){v={hr,mi:Math.random()<0.4?randInt(1,11)*5:randInt(1,59)};sep='じ';answer=hr+sep+v.mi;}
+      else{const mi=randInt(1,11)*5;let add;do{add=randInt(2,11)*5;}while((mi+add)%60===0);
+        const t=mi+add,h2=t>=60?hr%12+1:hr;v={hr,mi,add};sep='じ';answer=h2+sep+(t%60);}
+      break;}
   }
-})();
+  return {fmt:'puzzle',kind:stage.kind,lv,v,answer,sep};
+}
+
+const ANS='<span class="cell" data-ans></span>';
+function ansRow(unit,pre){return `<div class="ans-row">${pre?`<small>${pre}</small>`:''}${ANS}${unit?`<small>${unit}</small>`:''}</div>`;}
+function pyramidRows(v){
+  const [a,b,c]=v.b,m=v.m;
+  const show=[[m===2?a+2*b+c:m===0?'?':''],[m===0?'':a+b,m===1?'?':''],[m===2?'':a,m===1?'':b,m===2?'?':c]];
+  if(m===0) show[1]=['',''];
+  return show;
+}
+function blocksSVG(h){
+  const n=h.length,w=26,d=14,H=27;let s='';
+  const mx=h[0][0],ox=n*w+4,oy=mx*H+4;
+  for(let k=0;k<=2*(n-1);k++)for(let x=0;x<n;x++){const y=k-x;if(y<0||y>=n)continue;
+    for(let z=0;z<h[x][y];z++){
+      const cx=ox+(x-y)*w,cy=oy+(x+y)*d-(z+1)*H;
+      const P=(...p)=>p.map(q=>q.join(',')).join(' ');
+      s+=`<polygon points="${P([cx,cy],[cx+w,cy+d],[cx,cy+2*d],[cx-w,cy+d])}" fill="#ffe28a"/>`
+        +`<polygon points="${P([cx-w,cy+d],[cx,cy+2*d],[cx,cy+2*d+H],[cx-w,cy+d+H])}" fill="#f0a63c"/>`
+        +`<polygon points="${P([cx+w,cy+d],[cx,cy+2*d],[cx,cy+2*d+H],[cx+w,cy+d+H])}" fill="#d9822b"/>`;
+    }}
+  const W=2*n*w+8,T=oy+2*n*d+4;
+  return `<svg class="pz" viewBox="0 0 ${W} ${T}" style="height:min(${Math.min(180,T*1.15).toFixed(0)}px,24vh)" stroke="#26323d" stroke-width="1.6" stroke-linejoin="round" role="img" aria-label="つみき">${s}</svg>`;
+}
+function clockSVG(hr,mi,marks){
+  let s='<circle cx="100" cy="100" r="94" fill="#fff" stroke="#26323d" stroke-width="5"/>';
+  const pt=(deg,r)=>{const t=(deg-90)*Math.PI/180;return [100+r*Math.cos(t),100+r*Math.sin(t)].map(q=>q.toFixed(1));};
+  for(let i=0;i<60;i++){const [x1,y1]=pt(i*6,90),[x2,y2]=pt(i*6,i%5?85:80);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#26323d" stroke-width="${i%5?1.3:3}"/>`;}
+  for(let i=1;i<=12;i++){const [x,y]=pt(i*30,67);s+=`<text x="${x}" y="${y}" font-size="19" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#26323d">${i}</text>`;}
+  const [hx,hy]=pt(hr%12*30+mi/2,42),[mx,my]=pt(mi*6,76);
+  s+=`<line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#d6302b" stroke-width="9" stroke-linecap="round"/><line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#2f7fd1" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#26323d"/>`;
+  return `<svg class="pz" viewBox="0 0 200 200" style="height:min(176px,22vh)" role="img" aria-label="とけい">${s}</svg>`;
+}
+function balanceSVG(v){
+  const box=(x,t)=>`<rect x="${x}" y="28" width="42" height="42" fill="#fff" stroke="#26323d" stroke-width="2.5"/><text x="${x+21}" y="50" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="700">${t}</text>`;
+  const op=(x,t)=>`<text x="${x}" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="#2f7fd1">${t}</text>`;
+  return `<svg class="pz" viewBox="0 0 320 140" style="width:340px" fill="#26323d" role="img" aria-label="てんびん">
+    ${box(14,v.x)}${op(72,v.op)}${box(88,v.y)}
+    <rect x="190" y="26" width="46" height="46" fill="#fff1b0" stroke="#26323d" stroke-width="3.5"/><text data-ans x="213" y="50" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="700"></text>${op(250,'+')}${box(264,v.z)}
+    <path d="M6 72h132q-10 14-66 14T6 72ZM182 72h132q-10 14-66 14t-66-14Z" fill="#0b7a75"/>
+    <path d="M72 86v12h176V86M160 98v30M125 132h70" fill="none" stroke="#26323d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function puzzleHTML(p){
+  const v=p.v;
+  switch(p.kind){
+    case 'pyramid':{
+      const rows=pyramidRows(v);
+      return 'となりどうしを たすと、うえの かず。きいろは いくつ？<div class="pyr">'+rows.map(r=>'<div>'+r.map(c=>c==='?'?'<span data-ans></span>':`<span>${c}</span>`).join('')+'</div>').join('')+'</div>';}
+    case 'balance': return 'てんびんが つりあって いるよ。きいろに はいる かずは？'+balanceSVG(v);
+    case 'pattern': return 'あるきまりで ならんで いるよ。きいろに はいる かずは？<div class="seq">'+v.s.map((n,i)=>i===v.k?'<span data-ans></span>':`<span>${n}</span>`).join('')+'</div>';
+    case 'symbol':{
+      const [A,B,C]=FRUIT;let e;
+      if(p.lv===1) e=[`${A} + ${A} = ${2*v.x}`,`${A} + ${B} = ${v.x+v.y}`];
+      else if(p.lv===2) e=[`${A} + ${A} = ${2*v.x}`,`${A} + ${B} = ${v.x+v.y}`,`${B} + ${C} = ${v.y+v.z}`];
+      else e=[`${A} + ${A} + ${A} = ${3*v.x}`,`${A} × ${B} = ${v.x*v.y}`,`${B} + ${C} = ${v.y+v.z}`];
+      return `おなじ くだものは おなじ かずだよ。<br><div class="eqs">${e.map(x=>`<div>${x}</div>`).join('')}<div class="q">${p.lv===1?B:C} = ${ANS}</div></div>`;}
+    case 'blocks': return 'つみきは ぜんぶで なんこ？'+blocksSVG(v.h)+ansRow('こ');
+    case 'coins':
+      if(v.c) return 'ぜんぶで なんえん？<div class="coins">'+v.c.map((n,i)=>`<span class="coin c${COIN_VALUES[i]}">${COIN_VALUES[i]}</span>`.repeat(n)).join('')+'</div>'+ansRow('えん');
+      return `${v.p.length>1?'2つ かって':'かいものを して'} ${v.pay}えん はらったよ。おつりは？<div class="coins">${v.p.map((x,i)=>`<span class="tag">${['✏️','📒'][i]} ${x}えん</span>`).join('')}</div>`+ansRow('えん');
+    case 'clock':
+      if(p.lv===1) return 'とけいを よもう。'+clockSVG(v.hr,v.mi)+ansRow(v.mi?'じ はん':'じ');
+      if(p.lv===2) return 'なんじ なんぷん？'+clockSVG(v.hr,v.mi)+ansRow('ふん');
+      return `いまから ${fun(v.add)} たつと なんじ なんぷん？`+clockSVG(v.hr,v.mi)+ansRow('ふん');
+  }
+}
+function puzzleSpeech(p){
+  const t={pyramid:'となりどうしを たすと、うえの かずに なるよ。きいろに はいる かずは？',balance:'てんびんが つりあって いるよ。きいろに はいる かずは？',
+    pattern:'あるきまりで ならんで いるよ。きいろに はいる かずは？',symbol:'おなじ くだものは おなじ かずだよ。さいごの くだものの かずは？',
+    blocks:'つみきは ぜんぶで なんこ？',clock:p.lv===3?`いまから ${fun(p.v.add)} たつと なんじ なんぷん？`:p.lv===2?'なんじ なんぷん？':'とけいを よもう。なんじ？'};
+  if(p.kind==='coins') return p.v.c?'ぜんぶで なんえん？':`${p.v.p.join('えんと、')}えんの かいものを して、${p.v.pay}えん はらったよ。おつりは？`;
+  return t[p.kind];
+}
+// 1かいめ: かんがえかた ／ 2かいめ(final): とちゅうの かずも みせる
+function puzzleHint(p,final){
+  const v=p.v,A=p.answer;
+  switch(p.kind){
+    case 'pyramid':{const [a,b,c]=v.b;
+      if(v.m===0) return final?`まんなかの だんは ${a} + ${b} = ${a+b} と ${b} + ${c} = ${b+c}。\n${a+b} + ${b+c} = ${A}`:'まず、まんなかの だんの 2つの かずを だそう。';
+      if(v.m===1) return final?`したの まんなかは ${a+b} − ${a} = ${b}。\n${b} + ${c} = ${A}`:`${a} に いくつ たすと ${a+b} に なる？\nそれが したの まんなかの かず。`;
+      const mid=b+c;return final?`${a+2*b+c} − ${a+b} = ${mid}。\n${mid} − ${b} = ${A}`:`${a+b} に いくつ たすと、いちばん うえの ${a+2*b+c} に なる？`;}
+    case 'balance':{const L=v.op==='×'?v.x*v.y:v.x+v.y;
+      return final?`ひだりは ${v.x} ${v.op} ${v.y} = ${L}。\n${L} − ${v.z} = ${A}`:`まず ひだりの ${v.x} ${v.op} ${v.y} を けいさん。\nみぎも おなじ かずに なるよ。`;}
+    case 'pattern':{
+      if(!final) return v.mode==='double'?'となりの かずと くらべよう。\nなんばいに なっている？':'となりの かずとの ちがいを\nひだりから じゅんに しらべよう。';
+      return (v.mode==='step'?`${Math.abs(v.d)}ずつ ${v.d>0?'ふえて':'へって'} いるよ。`:v.mode==='double'?'2ばいに なって いくよ。':v.mode==='grow'?`ふえかたが ${v.d}、${v.d*2}、${v.d*3}…と おおきく なるよ。`:`${v.d} ふえて、${v.e} へる の くりかえしだよ。`)+`\n${v.s[v.k-1]} の つぎは ${A}`;}
+    case 'symbol':{const [a,b,c]=FRUIT;
+      if(!final) return p.lv===3?`${a} 3つで ${3*v.x}。${a} 1つは いくつ？`:`${a} 2つで ${2*v.x}。${a} 1つは いくつ？`;
+      return `${a} は ${v.x}。${b} は ${p.lv===3?`${v.x*v.y} ÷ ${v.x}`:`${v.x+v.y} − ${v.x}`} = ${v.y}。`+(p.lv>1?`\n${c} は ${v.y+v.z} − ${v.y} = ${v.z}`:'');}
+    case 'blocks':{const mx=v.h[0][0];
+      if(!final) return 'うえの つみきの したにも、つみきが かくれて いるよ。\n1だんずつ かぞえて みよう。';
+      return Array.from({length:mx},(_,z)=>`${z+1}だんめ ${v.h.flat().filter(q=>q>z).length}こ`).join('、')+`。\nあわせて ${A}こ`;}
+    case 'coins':
+      if(v.c) return final?v.c.map((n,i)=>n?`${COIN_VALUES[i]}えんが ${n}まい`:'').filter(Boolean).join('、')+`。\nあわせて ${A}えん`:'おおきい おかねから じゅんに かぞえよう。';
+      if(v.p.length>1){const s=v.p[0]+v.p[1];return final?`${v.p[0]} + ${v.p[1]} = ${s}。\n${v.pay} − ${s} = ${A}`:'まず 2つの ねだんを たそう。';}
+      return final?`${v.pay} − ${v.p[0]} = ${A}`:`${v.p[0]}えんから いくら ふえると ${v.pay}えんに なる？`;
+    case 'clock':{
+      if(p.lv===1) return final?`あかい はりが ${v.hr}${v.mi?` と ${v.hr%12+1} の あいだ`:''}。\n${v.hr}じ${v.mi?'はん':''} だよ。`:'あかい みじかい はりを みよう。'+(v.mi?'\nかずと かずの あいだの ときは、とおりすぎた ほうの かず。':'');
+      if(p.lv===2) return final?`みじかい はりは ${v.hr} を すぎた ところ。\nながい はりは ${v.mi}めもりめ。`:'あかい みじかい はりが 「じ」。とおりすぎた かずを よむよ。\nあおい ながい はりが 「ふん」。1 で 5ふん、2 で 10ぷん。';
+      const t=v.mi+v.add;return final?`いまは ${v.hr}じ ${fun(v.mi)}。${v.mi} + ${v.add} = ${t}。`+(t>=60?`\n60ぷんで 1じかん。のこりは ${fun(t-60)}。`:''):'まず いまの じこくを よもう。\nふんが 60 に なると 1じかん ふえるよ。';}
+  }
+}
+const PUZZLE_ICON={
+  pyramid:'<path d="M15 3h16v11H15zM7 14h16v11H7zM23 14h16v11H23zM0 25h15v13H0zM15 25h16v13H15zM31 25h15v13H31z" fill="#ffe28a"/>',
+  balance:'<path d="M23 8v28M12 38h22M5 12h36" fill="none"/><path d="M0 24h13q-1 7-6.5 7T0 24ZM33 24h13q-1 7-6.5 7T33 24Z" fill="#ffe28a"/><path d="M6 12v12M40 12v12"/>',
+  pattern:'<circle cx="7" cy="28" r="5" fill="#ffe28a"/><circle cx="21" cy="22" r="7" fill="#ffe28a"/><circle cx="37" cy="14" r="8" fill="#ffe28a"/>',
+  symbol:'<circle cx="13" cy="24" r="10" fill="#f08a80"/><path d="M13 14q0-7 6-9M29 20h14M29 28h14" fill="none"/>',
+  blocks:'<path d="M23 3 38 11v17L23 37 8 28V11Z" fill="#ffe28a"/><path d="M8 11l15 9 15-9M23 20v17" fill="none"/>',
+  coins:'<circle cx="16" cy="22" r="12" fill="#dfa77c"/><circle cx="31" cy="24" r="12" fill="#ffe28a"/><circle cx="31" cy="24" r="3" fill="#fff"/>',
+  clock:'<circle cx="23" cy="21" r="17" fill="#fff"/><path d="M23 10v11l8 5" fill="none"/>',
+};
+function puzzleIcon(kind){return `<svg class="ic" viewBox="-1 0 48 42" stroke="#26323d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${PUZZLE_ICON[kind]}</svg>`;}
+
+// はなまる
+function hanamaru(cls){
+  let d='';
+  for(let i=0;i<=60;i++){const t=i/60*Math.PI*5-Math.PI/2,r=5+i/60*50;d+=(i?'L':'M')+(100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1);}
+  const n=8;for(let i=0;i<n;i++){const p=(k,r)=>{const t=Math.PI/2+k/n*2*Math.PI;return (100+r*Math.cos(t)).toFixed(1)+' '+(100+r*Math.sin(t)).toFixed(1);};
+    if(!i) d+='L'+p(0,60);d+='C'+p(i-0.05,100)+' '+p(i+1.05,100)+' '+p(i+1,60);}
+  return `<svg class="${cls}" viewBox="5 5 190 190" role="img" aria-label="はなまる"><path d="${d}"/></svg>`;
+}
+
+// ============================
+// LOGIN
+// ============================
+let newGrade='小1';
+function listPlayers(){
+  const out=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('juku_student_')) out.push(k.slice(13));}
+  return out.filter(Boolean);
+}
+function renderLogin(){
+  const ps=listPlayers(),box=document.getElementById('players');
+  box.textContent='';
+  ps.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>login(n);box.appendChild(b);});
+  document.getElementById('players-area').style.display=ps.length?'':'none';
+  document.getElementById('new-player').style.display=ps.length?'none':'';
+  renderGradePick();
+}
+function showNewPlayer(){
+  document.getElementById('players-area').style.display='none';
+  document.getElementById('new-player').style.display='';
+  document.getElementById('name-input').focus();
+}
+function renderGradePick(){
+  document.getElementById('grade-pick').innerHTML=GRADES.map(g=>`<button aria-pressed="${g===newGrade}" onclick="newGrade='${g}';renderGradePick()">${g.replace('小','')}ねん</button>`).join('');
+}
+function startGame(){
+  const name=document.getElementById('name-input').value.trim();
+  if(!name){document.getElementById('name-input').focus();return;}
+  login(name,newGrade);
+}
+function freshSession(){
+  return {startTime:Date.now(),totalMs:SESSION_MINUTES*60000,timeUp:false,reviewScore:0,reviewTotal:0,
+    stagesAtStart:[...state.cleared],stagesNewlyCleared:[],totalCorrect:0,totalAttempts:0,bestStreak:0,lastDiffTier:1,lastStageWorked:null};
+}
+function login(name,grade){
+  loadState(name);
+  // まえの記録には学年がないので、つぎのステージから決める
+  if(!state.grade) state.grade=(state.cleared.length?(STAGES.find(s=>!isCleared(s.id))||STAGES[STAGES.length-1]).grade:grade)||'小1';
+  const firstToday=state.lastPlayDate!==todayYmd();
+  state.sessionCount=(state.sessionCount||0)+1;
+  saveState();
+  document.getElementById('header-name').textContent=name+'さん';
+  updateExpBar();
+  touchDailyStreak();
+  sessMgr=freshSession();
+  startSessionTimer();
+  // おはなしは 1日1話
+  if(firstToday&&state.g1chapter<GRADE1_STORY.length){state.g1chapter++;saveState();showGrade1Chapter(state.g1chapter);}
+  else goToMap();
+}
+function proceedAfterChapter(){goToMap();}
+function resumeSession(){sessMgr=freshSession();startSessionTimer();goToMap();}
+document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)startGame();});
+
+// ============================
+// SESSION TIMER（30分。問題のとちゅうでは切らない）
+// ============================
+function startSessionTimer(){
+  clearInterval(sessTimerInterval);
+  sessTimerInterval=setInterval(()=>{
+    if(Date.now()-sessMgr.startTime<sessMgr.totalMs) return;
+    clearInterval(sessTimerInterval);
+    const busy=['problem','story','clear','chapter'].some(id=>document.getElementById('screen-'+id).classList.contains('active'));
+    if(busy) sessMgr.timeUp=true; else endSession();
+  },1000);
+}
+function endSession(){clearInterval(sessTimerInterval);sessMgr.timeUp=false;stopTimer();stopSpeak();showSummary();}
+
+// ============================
+// HOME
+// ============================
+function ymdOf(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function starText(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
+function nextStage(grade){return STAGES.find(s=>s.grade===grade&&!isCleared(s.id));}
+function renderMap(){
+  updateStreakBadge();
+  const mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  const week=['げつ','か','すい','もく','きん','ど','にち'].map((n,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);const y=ymdOf(d);
+    return `<div class="${y===todayYmd()?'today':''}">${n}${state.stamps[y]?hanamaru(''):''}</div>`;}).join('');
+  const done=state.stamps[todayYmd()],g=state.grade,nx=nextStage(g);
+  const rows=STAGES.filter(s=>s.grade===g).map(s=>{
+    const part=state.partial[s.id],avail=isAvailable(s.id),pr=state.stageProgress[s.id];
+    const st=!avail?'<small>まだ</small>':part?`<small>${part.correct}/${REQUIRED_CORRECT} つづき</small>`:isCleared(s.id)?starText(pr?.stars||1):'<small>やる</small>';
+    return `<li><button class="${s===nx&&avail?'next':''}" ${avail?'':'disabled'} onclick="startStage(${s.id})"><span class="no">${s.id}</span><span class="ti">${s.name}<small>${s.desc}</small></span><span class="st">${st}</span></button></li>`;}).join('');
+  const pz=PUZZLES.filter(s=>s.grade===g).map(s=>{
+    const pr=state.stageProgress[s.id],part=state.partial[s.id];
+    return `<li><button onclick="startStage('${s.id}')">${puzzleIcon(s.kind)}<span class="ti">${s.name}<small>${s.desc}</small></span><span class="st">${part?`<small>${part.correct}/${PUZZLE_CORRECT} つづき</small>`:pr?starText(pr.stars):'<small>やる</small>'}</span></button></li>`;}).join('');
+  document.getElementById('home-body').innerHTML=`
+    <div class="course">
+      <div class="week">${week}</div>
+      <h2>きょうの コース</h2>
+      <p>${done?'きょうの はなまる、もらったね！ もういちど やっても いいよ。':`けいさんと パズルを 10もん。${state.weak.length?'まえに まちがえた もんだいも でるよ。':'おわると はなまるが もらえるよ。'}`}</p>
+      <button class="main-btn" id="course-btn" onclick="startCourse()">${done?'もういちど やる':'はじめる'}</button>
+    </div>
+    <div class="tabs" aria-label="がくねん">${GRADES.map(x=>`<button aria-pressed="${x===g}" onclick="setGrade('${x}')">${x.replace('小','')}ねんせい</button>`).join('')}</div>
+    <h2 class="sec-title">かんがえる もんだい</h2><ul class="index">${pz}</ul>
+    <h2 class="sec-title">けいさん</h2><ul class="index">${rows}</ul>`;
+}
+function setGrade(g){const y=window.scrollY;state.grade=g;saveState();renderMap();window.scrollTo(0,y);}
+function goToMap(){
+  stopTimer();stopSpeak();
+  if(sessMgr.timeUp){endSession();return;}
+  renderMap();showScreen('map');
+}
+
+// ============================
+// START: ステージ / きょうのコース
+// ============================
+function newSession(id,required){
+  return {stageId:id,required,correct:0,firstOk:0,attempts:0,streak:0,bestStreak:0,marks:[],misses:0,
+    retrying:false,retryQueue:[],currentAnswer:'',problem:null,stage:null,waiting:false,
+    diffTier:1,speedHistory:[],windowCorrect:0,windowAttempts:0,problemStartTime:0,recentKeys:[]};
+}
+function startStage(id){
+  const stage=getStage(id),pz=stage.type==='puzzle';
+  session={...newSession(id,pz?PUZZLE_CORRECT:REQUIRED_CORRECT),...(state.partial[id]||{})};
+  session.marks=[...session.marks];
+  sessMgr.lastStageWorked=stage.name;
+  document.getElementById('prob-stage-title').textContent=stage.name;
+  document.getElementById('prob-stage-desc').textContent=stage.desc;
+  const story=STAGE_STORY[id];
+  if(story&&!state.storyShown.includes(id)){
+    state.storyShown.push(id);saveState();
+    document.getElementById('story-setting').textContent=story.setting;
+    document.getElementById('story-char').textContent=story.char;
+    document.getElementById('story-char-name').textContent=story.charName;
+    document.getElementById('story-text').textContent=story.intro;
+    showScreen('story');
+  } else beginStage();
+}
+function beginStage(){showScreen('problem');nextProblem();}
+
+function buildCourse(){
+  const g=state.grade,recent=[],items=[];
+  const list=STAGES.filter(s=>s.grade===g);
+  const cur=nextStage(g)&&isAvailable(nextStage(g).id)?nextStage(g):list[list.length-1];
+  const done=list.filter(s=>isCleared(s.id));
+  const calc=()=>{const stage=done.length&&Math.random()<0.35?pick(done):cur;return {stage,problem:generateProblem(stage,1,{recent})};};
+  const weak=[...state.weak].filter(w=>{const s=getStage(w.sid);return s&&GRADES.indexOf(s.grade)<=GRADES.indexOf(g);}).sort(()=>Math.random()-0.5).slice(0,3)
+    .map(w=>({stage:getStage(w.sid),problem:w.prob,weakKey:w.key}));
+  // パズルは まだ やっていない種類を先に
+  const pz=PUZZLES.filter(s=>s.grade===g).sort((a,b)=>(state.stageProgress[a.id]?1:0)-(state.stageProgress[b.id]?1:0)||Math.random()-0.5);
+  const kinds=pz.slice(0,5).sort(()=>Math.random()-0.5).slice(0,3);
+  for(const t of ['c','c','w','p','c','w','p','c','w','p']){
+    if(t==='p'){const stage=kinds.pop();items.push({stage,problem:genPuzzle(stage)});}
+    else items.push(t==='w'&&weak.length?weak.pop():calc());
+  }
+  return items;
+}
+function startCourse(){
+  session=newSession('course',10);
+  session.items=buildCourse();
+  sessMgr.lastStageWorked='きょうのコース';
+  document.getElementById('prob-stage-title').textContent='きょうの コース';
+  document.getElementById('prob-stage-desc').textContent='10もんで はなまる';
+  beginStage();
+}
+
+// ============================
+// PROBLEM FLOW
+// ============================
+function nextProblem(){
+  session.isRepeat=false;session.weakKey=null;
+  if(session.items){
+    const it=session.items[session.marks.length];
+    session.stage=it.stage;session.problem=it.problem;session.weakKey=it.weakKey;
+  } else {
+    session.stage=getStage(session.stageId);
+    const due=session.retryQueue.findIndex(q=>q.due<=session.attempts); // 3もん あとに もういちど
+    if(due>=0){session.problem=session.retryQueue.splice(due,1)[0].prob;session.isRepeat=true;}
+    else session.problem=generateProblem(session.stage,session.diffTier,{recent:session.recentKeys});
+  }
+  const p=session.problem;
+  session.sep=p.sep||(session.stage.type==='divr'?'あまり':null);
+  session.retrying=false;session.waiting=false;session.currentAnswer='';
+  session.problemStartTime=Date.now();
+  hideFigure();
+  document.getElementById('numpad').style.display='';
+  document.getElementById('next-btn').style.display='none';
+  const sepBtn=document.getElementById('sep-btn');
+  sepBtn.style.display=session.sep?'':'none';sepBtn.textContent=session.sep||'';
+  document.getElementById('speak-btn').style.display=canSpeak?'':'none';
+  document.getElementById('question-box').className='question-box';
+  setFeedback('');
+  document.getElementById('ok-btn').disabled=false;
+  const h=session.weakKey?'まえに まちがえた もんだい':session.isRepeat?'さっきの もんだい、もういちど':p.fmt==='word'?'ぶんしょうだい':p.fmt==='puzzle'?(session.items?PUZZLE_KINDS[p.kind].name:''):p.fmt==='std'&&session.stage.type==='divr'?'':p.hint;
+  document.getElementById('q-hint').textContent=h||'';
+  const q=document.getElementById('q-text');
+  q.className='question-text'+(p.fmt==='word'?' word':p.fmt==='puzzle'?' puzzle':'');
+  q.innerHTML=questionHTML(p);
+  updateAnswerDisplay();renderMarks();
+  startTimerBar(session.stage.type);
+}
+function questionHTML(p){
+  if(p.fmt==='puzzle') return puzzleHTML(p);
+  if(p.fmt==='word'&&p.storyText) return p.storyText.replace(/\n/g,'<br>')+ansRow('','こたえ');
+  return p.display.map(t=>t==='?'||t==='□'?ANS:['+','−','×','÷'].includes(t)?`<span class="q-op">${t}</span>`:`<span>${t}</span>`).join('');
+}
+function renderMarks(){
+  document.getElementById('marks').innerHTML=Array.from({length:session.required},(_,i)=>
+    `<span class="${i===session.marks.length?'now':''}">${session.marks[i]===1?'○':session.marks[i]===0?'△':''}</span>`).join('');
+}
+function setFeedback(t,cls){const f=document.getElementById('feedback-msg');f.textContent=t;f.className='feedback-msg '+(cls||'');}
+function startTimerBar(type){
+  stopTimer();
+  const wrap=document.querySelector('.timer-bar-wrap');
+  wrap.style.display=state.timerOff||type==='puzzle'?'none':'';
+  if(wrap.style.display) return;
+  const total=(SPEED_CFG[type]||SPEED_CFG.add).slow*1.2,start=Date.now(),bar=document.getElementById('timer-bar');
+  timerInterval=setInterval(()=>{const pct=Math.max(0,100-(Date.now()-start)/total*100);bar.style.width=pct+'%';if(!pct) stopTimer();},80);
+}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+
+// むずかしさ: 4もんごとに 正答率と はやさで 調整
+function updateDiffTier(elapsed,ok){
+  if(session.items||session.stage.type==='puzzle') return;
+  const cfg=SPEED_CFG[session.stage.type]||SPEED_CFG.add;
+  session.windowAttempts++;
+  if(ok){session.windowCorrect++;session.speedHistory.push(elapsed);}
+  if(session.windowAttempts<SPEED_WINDOW) return;
+  const acc=session.windowCorrect/session.windowAttempts,r=session.speedHistory.slice(-SPEED_WINDOW);
+  const avg=r.length?r.reduce((a,b)=>a+b,0)/r.length:cfg.slow;
+  if(avg<cfg.fast&&acc>=0.8) session.diffTier=Math.min(2,session.diffTier+1);
+  else if(avg>cfg.slow||acc<0.55) session.diffTier=Math.max(0,session.diffTier-1);
+  session.windowCorrect=0;session.windowAttempts=0;
+}
+
+// ============================
+// INPUT（2つの数で答えるときは q|r）
+// ============================
+document.getElementById('numpad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="num-btn" onclick="numPress('${n}')">${n}</button>`).join('')
+  +'<button class="num-btn del-btn" onclick="numDel()">けす</button><button class="num-btn sep-btn" id="sep-btn" onclick="sepPress()"></button><button class="num-btn ok-btn" id="ok-btn" onclick="submitAnswer()">こたえる</button>';
+function updateAnswerDisplay(){
+  const t=session.currentAnswer.replace('|',session.sep==='あまり'?' あまり ':session.sep);
+  document.querySelectorAll('#q-text [data-ans]').forEach(e=>{e.textContent=t;});
+}
+function numPress(n){
+  if(session.waiting) return;
+  const p=session.currentAnswer.split('|');
+  if(p[p.length-1].length>=(session.sep?2:4)) return;
+  session.currentAnswer+=n;updateAnswerDisplay();
+}
+function sepPress(){
+  if(session.waiting||!session.sep||!/^\d+$/.test(session.currentAnswer)) return;
+  session.currentAnswer+='|';updateAnswerDisplay();
+}
+function numDel(){if(session.waiting) return;session.currentAnswer=session.currentAnswer.slice(0,-1);updateAnswerDisplay();}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('screen-problem').classList.contains('active')||document.getElementById('evo-popup').style.display==='flex') return;
+  if(e.key>='0'&&e.key<='9') numPress(e.key);
+  else if(e.key==='Backspace') numDel();
+  else if(session.sep&&(e.key==='.'||e.key===' ')){e.preventDefault();sepPress();}
+  else if(e.key==='Enter'&&!e.repeat){e.preventDefault();document.getElementById('next-btn').style.display==='block'?goNext():submitAnswer();}
+});
+function answerMatches(cur,p,sep){
+  if(!sep) return parseInt(cur,10)===p.answer;
+  const x=cur.split('|').map(q=>parseInt(q,10));
+  return `${x[0]}${sep}${x[1]}`===String(p.answer);
+}
+function answerLabel(p){return p.sep==='じ'?p.answer.split('じ')[0]+'じ '+fun(+p.answer.split('じ')[1]):p.answer;}
+
+function submitAnswer(){
+  if(session.waiting||!session.currentAnswer) return;
+  if(session.sep&&!/^\d+\|\d+$/.test(session.currentAnswer)){
+    setFeedback(session.sep==='じ'?'「じ」の ボタンを おして、ふんも いれてね':'「あまり」の ボタンを おして、あまりの かずも いれてね');return;
+  }
+  document.getElementById('ok-btn').disabled=true;
+  stopTimer();stopSpeak();
+  const s=session,p=s.problem,elapsed=Date.now()-s.problemStartTime;
+  const ok=answerMatches(s.currentAnswer,p,s.sep),first=!s.retrying;
+  s.waiting=true;
+  // せいかいりつ・きろく・むずかしさは 1かいめの こたえだけで きめる
+  if(first){
+    s.attempts++;sessMgr.totalAttempts++;
+    logAttempt(s.stage,p,s.currentAnswer.replace('|',s.sep||''),ok,elapsed);
+    if(ok){s.firstOk++;s.streak++;sessMgr.totalCorrect++;if(s.weakKey) removeWeak(s.weakKey);}
+    else{s.streak=0;addWeak(s.stage.id,p);}
+    s.bestStreak=Math.max(s.bestStreak,s.streak);
+    sessMgr.bestStreak=Math.max(sessMgr.bestStreak,s.bestStreak);
+    updateDiffTier(elapsed,ok);
+    sessMgr.lastDiffTier=s.diffTier;
+  }
+  const box=document.getElementById('question-box');
+  if(ok){
+    s.correct++;s.marks.push(first?1:0);s.misses=0;
+    hideFigure();
+    box.className='question-box correct';
+    setFeedback(first?pick(['せいかい！','すごい！','やったね！','そのとおり！']):'できた！ よく かんがえたね');
+    AudioEngine.sfx('correct');
+    let exp=first?(p.fmt==='puzzle'?15:10):5;
+    if(first&&s.streak===5) exp+=15;
+    if(first&&s.streak===10) exp+=25;
+    earnExp(exp);
+    savePartial();renderMarks();
+    const go=()=>{if(session===s&&document.getElementById('screen-problem').classList.contains('active')) s.marks.length>=s.required?finish():nextProblem();};
+    setTimeout(go,950);
+  } else if(first){
+    AudioEngine.sfx('wrong');
+    showFigure(p,false);
+    setFeedback('おしい！ ヒントを みて もういちど','ng');
+    s.retrying=true;s.waiting=false;s.currentAnswer='';
+    updateAnswerDisplay();
+    document.getElementById('ok-btn').disabled=false;
+  } else {
+    AudioEngine.sfx('wrong');
+    showFigure(p,true);
+    setFeedback(`こたえは ${answerLabel(p)}`,'ng');
+    if(s.items) s.marks.push(0);
+    else{
+      s.retryQueue.push({prob:p,due:s.attempts+3});
+      if(++s.misses>=2){s.diffTier=0;s.misses=0;}
+    }
+    renderMarks();
+    document.getElementById('numpad').style.display='none';
+    document.getElementById('next-btn').style.display='block';
+  }
+}
+function goNext(){session.marks.length>=session.required?finish():nextProblem();}
+function savePartial(){
+  if(session.items) return;
+  const s=session;
+  if(s.correct>=s.required) delete state.partial[s.stageId];
+  else state.partial[s.stageId]={correct:s.correct,firstOk:s.firstOk,attempts:s.attempts,bestStreak:s.bestStreak,marks:[...s.marks]};
+  saveState();
+}
+
+// ============================
+// CLEAR
+// ============================
+function finish(){
+  const s=session,course=!!s.items,stage=course?null:getStage(s.stageId);
+  const acc=Math.round(s.firstOk/s.attempts*100),stars=acc>=90?3:acc>=70?2:1;
+  const set=(id,t)=>{document.getElementById(id).textContent=t;};
+  const outro=document.getElementById('story-outro-box'),btn=document.getElementById('next-stage-btn');
+  let exp=30;
+  outro.style.display='none';btn.style.display='';
+  if(course){
+    const y=todayYmd();if(!state.stamps[y]){state.stamps[y]=1;exp=80;}
+    sessMgr.reviewScore=s.firstOk;sessMgr.reviewTotal=s.required;
+    set('clear-msg','きょうの コース おわり！');
+    btn.style.display='none';
+  } else {
+    const pz=stage.type==='puzzle',old=state.stageProgress[stage.id];
+    if(pz){if(!old) exp=60;}
+    else if(!isCleared(stage.id)){state.cleared.push(stage.id);sessMgr.stagesNewlyCleared.push(stage.name);exp=100;}
+    state.stars+=stars;
+    state.stageProgress[stage.id]={correct:s.correct,attempts:s.attempts,bestStreak:s.bestStreak,stars:Math.max(stars,old?.stars||0),acc};
+    set('clear-msg',`「${stage.name}」 クリア！`);
+    const story=STAGE_STORY[stage.id];
+    if(story){outro.style.display='';outro.innerHTML=story.outro[acc>=90?2:acc>=65?1:0].replace(/\n/g,'<br>');}
+    const nx=pz?PUZZLES[PUZZLES.indexOf(stage)+1]:STAGES.find(x=>x.id===stage.id+1);
+    if(nx&&nx.grade===stage.grade){btn.textContent=`つぎは「${nx.name}」`;btn.onclick=()=>{sessMgr.timeUp?endSession():startStage(nx.id);};}
+    else btn.style.display='none';
+  }
+  saveState();earnExp(exp);
+  document.getElementById('clear-hana').innerHTML=hanamaru('hana');
+  set('clear-stars',starText(stars));
+  document.getElementById('clear-stats').innerHTML=`<span>1かいで せいかい <b>${s.firstOk}</b></span><span>れんぞく <b>${s.bestStreak}</b></span>`;
+  showScreen('clear');
+  AudioEngine.sfx('clear');
+}
+
+// ============================
+// SUMMARY
+// ============================
+function showSummary(){
+  const now=new Date(),date=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  const min=Math.max(1,Math.round((Date.now()-sessMgr.startTime)/60000));
+  const n=state.cleared.length,t=STAGES.length,pct=Math.round(n/t*100);
+  const acc=sessMgr.totalAttempts?Math.round(sessMgr.totalCorrect/sessMgr.totalAttempts*100):0;
+  const set=(id,x)=>{document.getElementById(id).textContent=x;};
+  set('summary-date',`${date}　${min}分`);
+  set('sum-correct',sessMgr.totalCorrect);
+  set('sum-acc',sessMgr.totalAttempts?acc+'%':'—');
+  set('sum-streak',sessMgr.bestStreak);
+  set('sum-course',state.stamps[todayYmd()]?'きょうの はなまる、もらったよ！':'きょうの コースは まだだよ。');
+  document.getElementById('sum-ops-fill').style.width=pct+'%';
+  set('sum-ops-text',`${n} / ${t} ステージ`);set('sum-ops-pct',pct+'%');
+  document.getElementById('sum-comment').innerHTML=sessMgr.totalAttempts?generateComment(acc,sessMgr.bestStreak,sessMgr.lastDiffTier,sessMgr.stagesNewlyCleared):'今日はまだ問題を解いていません。';
+  buildPrintReport(date,min,acc,sessMgr.reviewTotal?Math.round(sessMgr.reviewScore/sessMgr.reviewTotal*100):0,null,pct,n,t);
+  showScreen('summary');
+}
+function cycleBgm(){AudioEngine.setBgm((AudioEngine.getBgm()+2)%3);document.getElementById('bgm-btn').textContent=['なし','小さめ','ふつう'][AudioEngine.getBgm()];}
+function toggleTimerBar(){state.timerOff=!state.timerOff;saveState();showParentReport();}
+
+renderLogin();
 </script>
 </body>
 </html>
